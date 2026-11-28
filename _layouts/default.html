@@ -18,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#161616">
-    <link rel="icon" type="image/png" href="https://github.com/{{ site.github_username }}.png?size=64">
+    <link rel="icon" type="image/png" href="{{ site.avatar }}&s=64">
 
     {% seo %}
 
@@ -50,7 +50,7 @@
 
     <aside class="sidebar" id="sidebar" popover aria-label="Main navigation">
         <a class="profile" href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">
-            <img class="avatar" src="https://github.com/{{ site.github_username }}.png?size=160" alt="" width="80" height="80">
+            <img class="avatar" src="{{ site.avatar }}&s=160" alt="" width="80" height="80">
             <span>{{ site.github_username | downcase }}@github</span>
         </a>
 

@@ -3,6 +3,8 @@ description: Guides, electronics projects, and repair tips
 url: "https://pexers.github.io"
 baseurl: ""
 github_username: Pexers
+# The number is the account id: https://api.github.com/users/Pexers
+avatar: "https://avatars.githubusercontent.com/u/47757441?v=4"
 
 plugins:
   - jekyll-seo-tag
