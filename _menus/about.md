@@ -1,5 +1,4 @@
 ---
-layout: default
 title: ABOUT
 icon: "fas fa-user"
 order: 2

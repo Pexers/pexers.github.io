@@ -1,0 +1,19 @@
+# Local preview: `docker compose up` -> http://localhost:4000 (auto-reloads on save)
+services:
+  site:
+    image: ruby:4.0
+    working_dir: /site
+    # --force_polling: file change events don't cross from Windows/macOS into the container
+    command: >
+      sh -c "bundle install --quiet &&
+      bundle exec jekyll serve --host 0.0.0.0 --livereload --force_polling
+      --destination /tmp/_site --disable-disk-cache"
+    ports:
+      - "4000:4000"   # website
+      - "35729:35729" # live reload
+    volumes:
+      - .:/site
+      - gems:/usr/local/bundle # cache installed gems between runs
+
+volumes:
+  gems:

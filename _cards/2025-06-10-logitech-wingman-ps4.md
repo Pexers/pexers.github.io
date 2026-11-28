@@ -1,8 +1,6 @@
 ---
-layout: default
 title: Play PlayStation 4 racing games using ANY steering wheel
 description: Connecting the Logitech WingMan Formula Force GP (or any other) steering wheel to a PlayStation 4.
-date: 2025-06-10
 image: https://github.com/user-attachments/assets/87c196e9-2211-4e84-a7c0-a10c570b6eef
 ---
 
@@ -22,13 +20,12 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
  - 📡 PS RemotePlay v5.5 for Windows (recommended version)
  - ⚙️ [PS RemotePlay Version Patcher](https://github.com/xeropresence/remoteplay-version-patcher/releases)
 
-{% include alert.html type="note" body="You should be able to use this same software setup with a PS5, since the console supports DualShock 4 controllers for PS4 games. However, I haven't been able to test this myself." %}
+> [!NOTE]
+> You should be able to use this same software setup with a PS5, since the console supports DualShock 4 controllers for PS4 games. However, I haven't been able to test this myself.
 
 # Step-by-Step Guide
 
-<div class="step">
-    <h3>Step 1: Set up the Steering Wheel and Pedals</h3>
-</div>
+## Step 1: Set up the Steering Wheel and Pedals
 
 1. Attach steering wheel to tabletop, tighten knobs on top of base.
 2. Plug the 4-pin connector of the pedals' cable into the steering wheel base.
@@ -42,11 +39,10 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
   <img src="https://github.com/user-attachments/assets/29a7dabb-cd21-4c94-84cd-c9e19f98eddf" width="200">
 </p>
 
-{% include alert.html type="note" body="The wheel may move or self-center when first powered on, this is normal." %}
+> [!NOTE]
+> The wheel may move or self-center when first powered on, this is normal.
 
-<div class="step">
-    <h3>Step 2: Configure XOutput</h3>
-</div>
+## Step 2: Configure XOutput
 
 1. [Download and install ViGEmBus](https://github.com/nefarius/ViGEmBus/releases).
 2. [Download XOutput](https://github.com/csutorasa/XOutput/releases), extract it, and run the executable.
@@ -83,18 +79,14 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
     ```
 5. Once you're happy with your configuration, save it, and click on _Start_.
 
-<div class="step">
-    <h3>Step 3: Install and Patch PS RemotePlay</h3>
-</div>
+## Step 3: Install and Patch PS RemotePlay
 
 1. Download and install PS RemotePlay v5.5 (recommended). You can usually find a download link in online forums, just search for "_Reddit PS RemotePlay v5.5_". Earlier versions should still work, but may require extra manual steps. The version I use is: `v5.5.0.8250`
 2. [Download the RemotePlay Version Patcher](https://github.com/xeropresence/remoteplay-version-patcher/releases), extract it, and run its executable to patch PS RemotePlay to the latest version.
 
 The version patcher will enable you to auto-connect to your PlayStation 4 without needing to manually enter a new numeric code every time.
 
-<div class="step">
-    <h3>Step 4: Connect Everything</h3>
-</div>
+## Step 4: Connect Everything
 
 1. Turn-on your Playstation 4, and start your favorite racing game.
 2. Launch the patched PS RemotePlay app.
@@ -107,11 +99,10 @@ The version patcher will enable you to auto-connect to your PlayStation 4 withou
 </p>
 
 
-{% include alert.html type="tip" body="For the best gameplay experience, connect your PS4 directly to your display via HDMI and use PS Remote Play only for controller input. This minimizes display lag compared to streaming. For optimal stability, connect both your PS4 and PC to your network via ethernet cable." %}
+> [!TIP]
+> For the best gameplay experience, connect your PS4 directly to your display via HDMI and use PS Remote Play only for controller input. This minimizes display lag compared to streaming. For optimal stability, connect both your PS4 and PC to your network via ethernet cable.
 
-<div class="step">
-    <h3>Step 5: Race! 🏁</h3>
-</div>
+## Step 5: Race! 🏁
 
 <p align="center">
     <strong>Gran Turismo Sport Test Drive</strong><br>

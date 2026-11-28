@@ -1,8 +1,6 @@
 ---
-layout: default
 title: Electric Toothbrush Battery Replacement
 description: Guide to replace your Oral-B Vitality 100 battery and give your toothbrush a second life!
-date: 2024-09-21
 image: https://github.com/user-attachments/assets/53c9d093-df38-4d2c-8c56-df0aaebdbd66
 ---
 
@@ -19,9 +17,7 @@ In March 2022, I purchased my Oral-B Vitality 100 CrossAction electric toothbrus
 
 # Step-by-Step Guide
 
-<div class="step">
-    <h3>Step 1: Disassemble the Toothbrush</h3>
-</div>
+## Step 1: Disassemble the Toothbrush
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/9fb64cb9-be13-472b-ad88-04136b30b78a" width="200">
@@ -37,9 +33,7 @@ Before you begin, make sure you have all the necessary equipment listed above. T
 1. Firmly grip the metal shaft with the pliers. Wrapping a towel around the shaft helps protect it from scratches and provides a better grip
 2. Gently twist it anticlockwise by about 30 degrees. You should feel the white plastic section unlock and separate from the main body of the toothbrush.
 
-<div class="step">
-    <h3>Step 2: Slide Out the Inner Mechanism</h3>
-</div>
+## Step 2: Slide Out the Inner Mechanism
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/53c9d093-df38-4d2c-8c56-df0aaebdbd66" width="200">
@@ -50,9 +44,7 @@ Once the plastic section is unlocked, the inner mechanism should slide out smoot
 
 Notice the small spring located at the bottom of the mechanism, inside the copper coil. This spring is essential for proper operation, so be careful not to lose it during disassembly.
 
-<div class="step">
-    <h3>Step 3: Removal of the PCB</h3>
-</div>
+## Step 3: Removal of the PCB
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/1086c0f3-a01c-493c-a147-359033d46686" width="350">
@@ -74,16 +66,12 @@ Once all tabs and clips are free, the PCB should come off easily together with t
     <img src="https://github.com/user-attachments/assets/e9ed2df3-d34e-460b-862c-3a6b5d90d7cd" width="280" >
 </p>
 
-<div class="step">
-    <h3>Step 4: Solder Tabs Onto the New Cell</h3>
-</div>
+## Step 4: Solder Tabs Onto the New Cell
 
 1. Using the pliers, detach the metal tabs from the old battery cell. These tabs may be firmly attached, so use gentle but steady force to avoid bending or damaging them. Reusing the original tabs ensures a perfect fit in the toothbrush mechanism.
 2. Clean the tabs if necessary, then solder them onto the terminals of the new battery cell. Make sure the tabs are securely attached and positioned correctly to match the original orientation.
 
-<div class="step">
-    <h3>Step 5: Re-Attach the PCB</h3>
-</div>
+## Step 5: Re-Attach the PCB
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/159c4d2e-3319-4b64-aab9-df41e1935b17" width="250" height="280" >
@@ -93,9 +81,7 @@ Once all tabs and clips are free, the PCB should come off easily together with t
 1. With the tabs securely attached to the new battery, carefully position the PCB back onto the mechanism. Align the metal tabs with their original locations on the PCB and battery terminals.
 2. Re-solder the four joints that were previously desoldered: two for the motor and two for the battery terminals.
 
-<div class="step">
-    <h3>Step 6: Reassemble</h3>
-</div>
+## Step 6: Reassemble
 
 <p align="center">
 <img src="https://github.com/user-attachments/assets/306b9684-8287-428f-bd5b-e59de4491a2a" width="280" >

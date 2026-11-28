@@ -1,0 +1,42 @@
+// Design tokens. Change colors, fonts and sizes here; every other partial uses these.
+
+// Mobile breakpoint. Keep in sync with the media query in assets/js/main.js.
+$mobile: 768px;
+
+:root {
+    color-scheme: dark;
+
+    --bg: #171718;
+    --surface: #1e1e1e;
+    --surface-raised: #252526;
+    --hover: rgb(255 255 255 / 0.06);
+    --selected: rgb(255 255 255 / 0.1);
+    --border: #2b2b2b;
+    --border-strong: #444;
+    --heading: #f0f0f0;
+    --text: #dcdcdc;
+    --text-muted: #a8a8a8;
+    --accent: #ffcc00;
+    --accent-hover: #ffe066;
+
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "Open Sans", var(--font-body);
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --sidebar-width: 260px;
+    --topbar-height: 56px;
+    --content-width: 46rem; // ~75 characters per line
+    --tap: 44px;            // minimum touch target (WCAG 2.5.5)
+    --radius: 10px;
+    --ease: 0.2s ease;
+}
+
+@media print {
+    :root {
+        --bg: #fff;
+        --heading: #000;
+        --text: #000;
+        --text-muted: #444;
+        --accent: #000;
+    }
+}

@@ -1,49 +1,18 @@
-# Jekyll build files
+# Jekyll output and caches
 _site/
-.sass-cache/
 .jekyll-cache/
-.jekyll-metadata
 
-# Bundler
+# Bundler (Gemfile.lock IS committed)
 .bundle/
 vendor/
-Gemfile.lock
 
-# Environment files
-.env
-.env.local
-.env.*.local
+# Local env
+.env*
 
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Editor files
+# Editors / OS
 .vscode/
 .idea/
+.ruby-lsp/
 *.swp
-*.swo
-*~
-
-# Node modules (if using npm for any build tools)
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Ruby version files
-.ruby-version
-.rvmrc
-
-# Temporary files
-*.tmp
-*.temp
-*.log
-
-# Build artifacts
-*.gem
+.DS_Store
+Thumbs.db

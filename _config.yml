@@ -1,13 +1,14 @@
-remote_theme: pages-themes/midnight@v0.2.0
-plugins:
-  - jekyll-remote-theme
-
 title: My GitHub Pages Site
 description: Guides, electronics projects, and repair tips
 url: "https://pexers.github.io"
 baseurl: ""
 github_username: Pexers
 
+plugins:
+  - jekyll-seo-tag
+
+# Each file in _cards/ becomes /projects/<file-name>/ and is listed on the home page.
+# Each file in _menus/ becomes /<file-name>/ and is linked in the sidebar.
 collections:
   cards:
     output: true
@@ -15,3 +16,20 @@ collections:
   menus:
     output: true
     permalink: /:name/
+
+# Front matter every page gets without writing it. A card's date comes from its file name.
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+sass:
+  style: compressed
+  sourcemap: development # source maps locally, none in production
+
+exclude:
+  - AGENTS.md
+  - README.md
+  - LICENSE
+  - compose.yaml
