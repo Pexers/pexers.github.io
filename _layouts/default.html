@@ -1,78 +1,149 @@
 <!doctype html>
 <html lang="{{ site.lang | default: 'en-US' }}">
+{%- comment -%}
+  The site is a home directory. `path` is where this page lives in it:
+  a menu is ~/<name>, a collection file is ~/<collection>/<slug>.md, any other page is ~/<title>.
+  `folder` is set when this page is a menu named like a collection (diy.md <-> _diy/).
+{%- endcomment -%}
+{%- if page.collection == 'menus' %}
+{%- assign path = '~/' | append: page.slug %}
+{%- assign folder = site.collections | where: 'label', page.slug | first %}
+{%- elsif page.collection %}
+{%- assign path = '~/' | append: page.collection | append: '/' | append: page.slug | append: '.md' %}
+{%- else %}
+{%- assign path = '~/' | append: page.title %}
+{%- endif %}
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1e1e1e">
+    <meta name="theme-color" content="#161616">
     <link rel="icon" type="image/png" href="https://github.com/{{ site.github_username }}.png?size=64">
 
     {% seo %}
 
-    <link rel="preload" href="{{ '/assets/fonts/open-sans-700.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <script>
+        // Restore the sidebar width and hidden state before the first paint (saved by assets/js/main.js)
+        try {
+            if (localStorage.sidebarWidth) document.documentElement.style.setProperty('--sidebar-width', localStorage.sidebarWidth + 'px');
+            if (localStorage.sidebarHidden) document.documentElement.classList.add('sidebar-hidden');
+        } catch {}
+    </script>
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
-        integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
-        crossorigin="anonymous" referrerpolicy="no-referrer">
-    <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/main.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-fs="{{ '/fs.json' | relative_url }}" defer></script>
 </head>
 
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Mobile only: top bar with the button that opens the sidebar drawer -->
+    <!-- Shown on mobile, and on desktop while the sidebar is hidden. On mobile the menu button opens the sidebar
+         as a popover (no JavaScript; Esc or a tap outside closes it); on desktop main.js shows the sidebar again. -->
     <header class="topbar">
-        <button class="hamburger-menu" id="hamburger-toggle" aria-label="Open navigation menu" aria-expanded="false"
-            aria-controls="sidebar">
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
+        <button class="icon-button" popovertarget="sidebar" data-action="sidebar" aria-label="Navigation menu">
+            <i class="icon icon-menu" aria-hidden="true"></i>
         </button>
-        <a class="topbar-title" href="{{ '/' | relative_url }}">{{ site.github_username }}</a>
+        <span class="topbar-path">{{ path }}</span>
+        <button class="icon-button" data-action="terminal" aria-label="Open the terminal">
+            <i class="icon icon-terminal" aria-hidden="true"></i>
+        </button>
     </header>
-    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
 
-    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-        <div class="github-profile">
-            <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer"
-                class="github-avatar-link" aria-label="View {{ site.github_username }} profile">
-                <img src="https://github.com/{{ site.github_username }}.png?size=160" alt="{{ site.github_username }} avatar"
-                    class="github-avatar" width="80" height="80">
-            </a>
-            <h2 class="github-username">{{ site.github_username }}</h2>
-        </div>
+    <aside class="sidebar" id="sidebar" popover aria-label="Main navigation">
+        <a class="profile" href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">
+            <img class="avatar" src="https://github.com/{{ site.github_username }}.png?size=160" alt="" width="80" height="80">
+            <span>{{ site.github_username | downcase }}@github</span>
+        </a>
 
-        <!-- One link per file in _menus/, sorted by its `order` front matter -->
-        <nav class="sidebar-nav" aria-label="Site navigation">
-            <ul>
-                {%- assign sorted_menus = site.menus | sort: 'order' -%}
-                {%- for menu in sorted_menus %}
+        <!-- The ~/ tree: one entry per file in _menus/, sorted by `order`. A folder lists its files while you are in it. -->
+        <nav aria-label="Site navigation">
+            <p class="nav-root" aria-hidden="true">~/</p>
+            <ul class="tree">
+                {%- assign menus = site.menus | sort: 'order' %}
+                {%- for menu in menus %}
+                {%- assign menu_folder = site.collections | where: 'label', menu.slug | first %}
+                {%- assign open = false %}
+                {%- if menu_folder and page.collection == menu.slug %}{% assign open = true %}{% endif %}
+                {%- if menu_folder and page.url == menu.url %}{% assign open = true %}{% endif %}
+                {%- if open %}{% assign icon = 'folder-open' %}{% elsif menu_folder %}{% assign icon = 'folder' %}{% else %}{% assign icon = 'file' %}{% endif %}
                 <li>
-                    <a href="{{ menu.url | relative_url }}" class="nav-link" {% if page.url == menu.url %}aria-current="page"{% endif %}>
-                        <i class="{{ menu.icon }}" aria-hidden="true"></i>
-                        <span>{{ menu.title }}</span>
+                    <a class="nav-link{% if open %} is-open{% endif %}" href="{{ menu.url | relative_url }}" {% if page.url == menu.url %}aria-current="page"{% endif %}>
+                        <i class="icon icon-{{ icon }}" aria-hidden="true"></i><span>{{ menu.slug }}{% if menu_folder %}/{% endif %}</span>
                     </a>
+                    {%- if open %}
+                    <ul class="tree">
+                        {%- assign files = menu_folder.docs | sort: 'date' | reverse %}
+                        {%- for file in files %}
+                        <li>
+                            <a class="nav-link" href="{{ file.url | relative_url }}" title="{{ file.title }}" {% if page.url == file.url %}aria-current="page"{% endif %}>
+                                <i class="icon icon-markdown" aria-hidden="true"></i><span>{{ file.slug }}.md</span>
+                            </a>
+                        </li>
+                        {%- endfor %}
+                    </ul>
+                    {%- endif %}
                 </li>
                 {%- endfor %}
             </ul>
         </nav>
+
+        <div class="sidebar-actions">
+            <button class="nav-link" data-action="terminal">
+                <i class="icon icon-terminal" aria-hidden="true"></i><span>terminal</span><kbd>`</kbd>
+            </button>
+            <button class="nav-link hide-sidebar" data-action="sidebar">
+                <i class="icon icon-sidebar-hide" aria-hidden="true"></i><span>hide</span><kbd>Ctrl+B</kbd>
+            </button>
+        </div>
     </aside>
+    <!-- Desktop: drag to resize the sidebar (limits below), drag it to the far left to hide it. See main.js. -->
+    <div class="resizer" role="separator" tabindex="0" aria-controls="sidebar" aria-orientation="vertical"
+        aria-label="Resize the sidebar" aria-valuemin="180" aria-valuemax="400"
+        title="Drag to resize, double-click to reset"></div>
 
     <main class="main-content" id="main-content">
         <article class="content-wrapper">
+            <!-- Built from front matter: pages start straight with their text, no heading needed -->
             <header class="page-header">
-                <h1 class="page-title">{{ page.title | default: site.title }}</h1>
-                <p class="page-description">{{ page.description | default: site.description }}</p>
+                {%- if page.collection == 'menus' %}
+                <h1 class="page-title"><span class="prompt">~/</span>{{ page.slug }}<span class="cursor" data-action="terminal" title="Open the terminal" aria-hidden="true"></span></h1>
+                {%- else %}
+                {%- if page.collection %}
+                <p class="page-path">{{ path }} · <time datetime="{{ page.date | date: '%F' }}">{{ page.date | date: '%F' }}</time></p>
+                {%- endif %}
+                <h1 class="page-title">{{ page.title }}</h1>
+                {%- endif %}
+                {%- if page.description %}
+                <p class="page-description">{{ page.description }}</p>
+                {%- endif %}
             </header>
 
             <div class="page-content">
                 {{ content }}
+                {%- if folder %}{% include listing.html folder=folder %}{% endif %}
             </div>
 
             <footer class="copyright">© {{ 'now' | date: '%Y' }} <a href="https://github.com/{{ site.github_username }}"
                     target="_blank" rel="noopener noreferrer">Pexers</a>. Some rights reserved.</footer>
         </article>
     </main>
+
+    <!-- pexsh, the terminal. Everything in it is driven by assets/js/main.js. -->
+    <dialog class="terminal" id="terminal" aria-label="Terminal">
+        <div class="terminal-bar">
+            <span class="terminal-title" title="Drag to move, double-click to reset">pexers@github</span>
+            <button class="icon-button" data-action="close-terminal" aria-label="Close the terminal">
+                <i class="icon icon-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="terminal-screen">
+            <div class="terminal-output" role="log"></div>
+            <form class="terminal-line">
+                <label class="terminal-prompt" for="terminal-input"></label>
+                <input id="terminal-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" autofocus>
+            </form>
+        </div>
+        <div class="terminal-grip" title="Drag to resize" aria-hidden="true"></div>
+    </dialog>
 </body>
 
 </html>

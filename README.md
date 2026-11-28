@@ -1,6 +1,6 @@
 # Pexers' GitHub Pages
 
-Personal site with guides, electronics projects and repair tips, built with [Jekyll](https://jekyllrb.com) and published to https://pexers.github.io.
+Personal site with DIY guides for tech and electronics, styled like a UNIX home directory. Built with [Jekyll](https://jekyllrb.com) and published to https://pexers.github.io.
 
 ## Run it locally
 
@@ -17,28 +17,18 @@ The first run takes about a minute while gems are installed. After that the site
 
 ## Add content
 
-| To add...                | Create a file in | It appears at              |
-| ------------------------ | ---------------- | -------------------------- |
-| A guide/project card     | `_cards/`        | `/projects/<file-name>/` and on the home page |
-| A sidebar page           | `_menus/`        | `/<file-name>/` and in the sidebar |
+| To add... | Create | It appears at |
+| --- | --- | --- |
+| A guide | `_diy/YYYY-MM-DD-name.md` | `/diy/name/`, in the sidebar as `diy/name.md` and on the home page |
+| A top-level page | `_menus/name.md` | `/name/` and in the sidebar as `name` |
 
-Pages are plain Markdown. Step headings are `## Step 1: ...` and alerts use GitHub syntax (`> [!NOTE]`).
-Copy an existing file and edit it. The full template is in [AGENTS.md](AGENTS.md#writing-content).
+Pages are plain Markdown with a short front matter block (guides need a `title` and `description`; menus just an `order`). Copy an existing file and edit it.
+Templates, conventions and a map of every file are in [AGENTS.md](AGENTS.md).
 
-## Project layout
+## Extras
 
-```
-_cards/          guide/project pages (Markdown)
-_menus/          sidebar pages (Markdown)
-_layouts/        default.html, the single page template
-_includes/       reusable snippets (cards.html, the home page card list)
-_plugins/        github_alerts.rb, renders > [!NOTE] alerts
-_sass/           styles, split by concern (_tokens.scss holds colors and sizes)
-assets/          css entry point, js, fonts, images
-_config.yml      site settings
-compose.yaml     local preview
-.github/         deploy workflow
-```
+- Drag the sidebar's right edge to resize it. Drag it all the way left, or press `Ctrl+B`, to hide it.
+- Press `` ` `` to open a small terminal over the site's files. Type `help` to see the commands. Some files are hidden. Drag its title bar to move it, and its bottom-right corner to resize it.
 
 ## Deploy
 

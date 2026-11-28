@@ -1,10 +1,6 @@
 ---
-title: ABOUT
-icon: "fas fa-user"
 order: 2
 ---
-
-# About
 
 I'm Pedro Rodrigues, from Lisbon, Portugal.
 

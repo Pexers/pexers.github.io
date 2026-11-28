@@ -1,0 +1,19 @@
+{%- comment -%} A folder's files, newest first, like `ls -t`. _layouts/default.html adds it to folder pages. {%- endcomment -%}
+<h2>Latest</h2>
+<ul class="listing">
+{%- assign files = include.folder.docs | sort: 'date' | reverse %}
+{%- for file in files %}
+    <li>
+        <a class="entry" href="{{ file.url | relative_url }}">
+            <div>
+                <p class="entry-meta"><time datetime="{{ file.date | date: '%F' }}">{{ file.date | date: '%F' }}</time> · {{ file.slug }}.md</p>
+                <h3>{{ file.title }}</h3>
+                <p>{{ file.description }}</p>
+            </div>
+            {%- if file.image %}
+            <img src="{{ file.image }}" alt="" loading="lazy">
+            {%- endif %}
+        </a>
+    </li>
+{%- endfor %}
+</ul>

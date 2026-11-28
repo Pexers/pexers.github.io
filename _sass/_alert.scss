@@ -1,4 +1,4 @@
-// Alert boxes from `> [!NOTE]` Markdown (_plugins/github_alerts.rb). Icons are Font Awesome 7 glyph codes.
+// Alert boxes from `> [!NOTE]` Markdown (_plugins/markdown.rb puts an .icon-<type> in the title).
 // Colors match GitHub's dark-theme alerts (readable on a dark background).
 
 .alert {
@@ -12,27 +12,17 @@
 }
 
 .alert-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0 0 0.25rem;
     color: var(--alert-color);
+    font-family: var(--font-mono);
     font-weight: 600;
-
-    &::before {
-        margin-right: 0.5rem;
-        font: 900 1em "Font Awesome 7 Free";
-    }
 }
 
-@each $type, $color, $icon in
-    (note,    #4493f8, "\f05a"),  // circle-info
-    (tip,     #3fb950, "\f0eb"),  // lightbulb
-    (warning, #d29922, "\f071"),  // triangle-exclamation
-    (caution, #f85149, "\f06a")   // circle-exclamation
-{
+@each $type, $color in (note: #4493f8, tip: #3fb950, warning: #d29922, caution: #f85149) {
     .alert.#{$type} {
         --alert-color: #{$color};
-
-        .alert-title::before {
-            content: "#{$icon}";
-        }
     }
 }

@@ -1,6 +1,6 @@
 @use "tokens" as *;
 
-// Page shell: skip link, sidebar, mobile top bar + drawer, main column, footer.
+// Page shell: skip link, sidebar tree, mobile top bar + drawer, page header, footer.
 
 .skip-link {
     position: fixed;
@@ -17,7 +17,8 @@
     }
 }
 
-/* Sidebar: fixed on desktop, slide-in drawer on mobile */
+/* Sidebar. It is a `popover` so the mobile menu button can open it without JavaScript;
+   these rules override the browser's popover styles so it is always shown on desktop. */
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -26,74 +27,133 @@
     flex-direction: column;
     gap: 1.5rem;
     width: var(--sidebar-width);
-    padding: 2rem 1.25rem;
+    height: auto;
+    margin: 0;
+    padding: 2rem 1rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--surface);
+    border: 0;
     border-right: 1px solid var(--border);
+    background: var(--surface);
+    color: inherit;
 }
 
-.github-profile {
+.profile {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border);
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-decoration: none;
 }
 
-.github-avatar-link {
-    border-radius: 50%;
-}
-
-.github-avatar {
-    display: block;
-    border-radius: 50%;
+.avatar {
     border: 2px solid var(--border-strong);
+    border-radius: 50%;
     transition: border-color var(--ease);
 
-    .github-avatar-link:hover & {
+    .profile:hover & {
         border-color: var(--text-muted);
     }
 }
 
-.github-username {
-    margin: 0;
-    font-size: 1.125rem;
+.nav-root {
+    margin: 0 0 0.25rem;
+    padding: 0 0.625rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
 }
 
-.sidebar-nav ul {
+.tree {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr); // long names truncate instead of widening the sidebar
     margin: 0;
     padding: 0;
     list-style: none;
+
+    // Files inside an open folder hang off an indent guide, like the `tree` command
+    & & {
+        margin-left: 1.0625rem;
+        padding-left: 0.375rem;
+        border-left: 1px solid var(--border-strong);
+    }
 }
 
+// Compact square rows, like a terminal file manager
 .nav-link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: var(--tap);
-    padding: 0.625rem 0.875rem;
-    border-radius: var(--radius);
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
     color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
     text-decoration: none;
     transition: background-color var(--ease), color var(--ease);
+
+    @media (pointer: coarse) {
+        min-height: var(--tap);
+    }
+
+    .tree .tree & {
+        font-size: 0.8125rem;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
     &:hover {
         background: var(--hover);
         color: var(--text);
     }
 
+    // The folder you are in
+    &.is-open {
+        color: var(--text);
+    }
+
+    // The current page: a dim cursor line with a yellow left edge
     &[aria-current="page"] {
         background: var(--selected);
-        box-shadow: inset 3px 0 var(--text-muted);
+        box-shadow: inset 2px 0 var(--accent);
         color: var(--heading);
     }
+
+    kbd {
+        margin-left: auto;
+        color: var(--border-strong);
+        font: inherit;
+        font-size: 0.75rem;
+        transition: color var(--ease);
+    }
+
+    &:hover kbd {
+        color: var(--text-muted);
+    }
+}
+
+button.nav-link {
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+// Tools pinned to the bottom of the sidebar
+.sidebar-actions {
+    display: grid;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
 }
 
 /* Main column */
@@ -112,25 +172,54 @@
     margin: 0 auto;
 }
 
+// Built from front matter in _layouts/default.html
 .page-header {
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border);
-    text-align: center;
+}
+
+.page-path {
+    margin: 0 0 0.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
 }
 
 .page-title {
-    margin: 0 0 0.5rem;
-    font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.15;
+    margin: 0;
+    font-size: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+    line-height: 1.25;
+}
+
+.prompt {
+    color: var(--text-muted);
+}
+
+// Underscore cursor after ~/name on menu pages: blinks a few times, then rests (static with reduced motion,
+// see _base.scss). The box stays full height so it is easy to click: it opens the terminal.
+.cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: -0.15em;
+    background: linear-gradient(var(--accent) 0 0) bottom / 100% 0.12em no-repeat;
+    cursor: text;
+    animation: blink 1.2s steps(1) 4;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
 }
 
 .page-description {
-    max-width: 36rem;
-    margin: 0 auto;
+    margin: 0.75rem 0 0;
     color: var(--text-muted);
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     line-height: 1.5;
 }
 
@@ -147,93 +236,129 @@
     padding: 1.5rem 0;
     border-top: 1px solid var(--border);
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
 }
 
-/* Mobile top bar and drawer (hidden on desktop) */
-.topbar,
-.sidebar-overlay {
+/* Top bar: shown on mobile, and on desktop while the sidebar is hidden */
+.topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 900;
     display: none;
+    align-items: center;
+    gap: 0.25rem;
+    height: var(--topbar-height);
+    padding: 0 0.5rem;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
 }
 
+.icon-button {
+    display: grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease);
+
+    &:hover {
+        background: var(--hover);
+        color: var(--text);
+    }
+}
+
+.topbar-path {
+    flex: 1;
+    overflow: hidden;
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Desktop: the sidebar can be resized and hidden (assets/js/main.js) */
+.resizer {
+    position: fixed;
+    inset: 0 auto 0 calc(var(--sidebar-width) - 3px);
+    z-index: 1001;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+    transition: background-color var(--ease);
+
+    &:hover,
+    .is-resizing & {
+        background: var(--border-strong);
+    }
+}
+
+.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.sidebar-will-hide .sidebar {
+    opacity: 0.4;
+}
+
+.sidebar-hidden {
+    .sidebar,
+    .resizer {
+        display: none;
+    }
+
+    .topbar {
+        display: flex;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding-top: calc(var(--topbar-height) + 1.5rem);
+    }
+}
+
+/* Mobile: top bar + the sidebar as a slide-in drawer */
 @media (max-width: $mobile) {
     .topbar {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 900;
         display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        height: var(--topbar-height);
-        padding: 0 0.5rem;
-        background: color-mix(in srgb, var(--surface) 85%, transparent);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
     }
 
-    .topbar-title {
-        color: var(--heading);
-        font-family: var(--font-heading);
-        font-weight: 600;
-        text-decoration: none;
+    .resizer,
+    .hide-sidebar,
+    .nav-link kbd {
+        display: none;
     }
 
-    .hamburger-menu {
-        display: grid;
-        place-content: center;
-        gap: 5px;
-        width: var(--tap);
-        height: var(--tap);
-        padding: 0;
-        border: 0;
-        border-radius: var(--radius);
-        background: none;
-        cursor: pointer;
-
-        &:hover {
-            background: var(--hover);
-        }
-
-        span {
-            width: 20px;
-            height: 2px;
-            border-radius: 1px;
-            background: var(--text);
-        }
-    }
-
-    // main.js toggles .sidebar-open / .overlay-active. Hidden drawer links are not focusable.
-    .sidebar {
-        width: min(var(--sidebar-width), 85vw);
+    // Off-screen until the popover opens. Hidden links are not focusable.
+    .sidebar,
+    .sidebar-hidden .sidebar {
+        display: flex;
         visibility: hidden;
         transform: translateX(-100%);
         transition: transform 0.3s ease, visibility 0s 0.3s;
 
-        &.sidebar-open {
+        &:popover-open {
             visibility: visible;
             transform: none;
             transition: transform 0.3s ease;
         }
-    }
 
-    .sidebar-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 999;
-        display: block;
-        background: rgb(0 0 0 / 0.6);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0s 0.3s;
-
-        &.overlay-active {
-            opacity: 1;
-            visibility: visible;
-            transition: opacity 0.3s ease;
+        &::backdrop {
+            background: rgb(0 0 0 / 0.6);
         }
     }
 
-    body:has(.sidebar-open) {
+    body:has(.sidebar:popover-open) {
         overflow: hidden;
     }
 
@@ -246,7 +371,8 @@
 @media print {
     .sidebar,
     .topbar,
-    .sidebar-overlay {
+    .resizer,
+    .terminal {
         display: none;
     }
 

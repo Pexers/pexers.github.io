@@ -1,4 +1,4 @@
-title: My GitHub Pages Site
+title: Pexers
 description: Guides, electronics projects, and repair tips
 url: "https://pexers.github.io"
 baseurl: ""
@@ -7,26 +7,34 @@ github_username: Pexers
 plugins:
   - jekyll-seo-tag
 
-# Each file in _cards/ becomes /projects/<file-name>/ and is listed on the home page.
-# Each file in _menus/ becomes /<file-name>/ and is linked in the sidebar.
+# The site is a home directory (~/). Its file names are its URLs and its sidebar entries:
+#   _menus/whoami.md                  ->  sidebar ~/whoami         at /whoami/
+#   _menus/diy.md                     ->  sidebar ~/diy/  (folder) at /  (permalink in its front matter)
+#   _diy/2024-09-21-some-guide.md     ->  sidebar ~/diy/some-guide.md at /diy/some-guide/
+# A menu named like a collection (diy.md <-> _diy/) is a folder that lists that collection's files.
 collections:
-  cards:
-    output: true
-    permalink: /projects/:name/
   menus:
     output: true
     permalink: /:name/
+  diy:
+    output: true
+    permalink: /diy/:slug/
 
-# Front matter every page gets without writing it. A card's date comes from its file name.
+# Front matter every page gets without writing it. A guide's date comes from its file name.
 defaults:
   - scope:
       path: ""
     values:
       layout: default
 
+kramdown:
+  header_offset: 1 # Markdown `#` renders as <h2>, so the page title is the only <h1>
+
 sass:
   style: compressed
   sourcemap: development # source maps locally, none in production
+
+disable_disk_cache: true # no .jekyll-cache/ folder in the repo
 
 exclude:
   - AGENTS.md

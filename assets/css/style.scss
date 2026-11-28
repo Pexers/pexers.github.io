@@ -3,8 +3,10 @@
 ---
 
 @use "tokens";     // colors, fonts, sizes, breakpoint
-@use "base";       // fonts, typography, code
+@use "base";       // reset, typography, links, media, code
+@use "icons";      // .icon-* (Octicons as CSS masks)
 @use "syntax";     // code block colors
-@use "layout";     // sidebar, mobile top bar + drawer, main column, footer
-@use "components"; // cards, step headings
+@use "layout";     // sidebar tree, mobile top bar + drawer, page header, footer
+@use "components"; // heading markers, folder listing
 @use "alert";      // note/tip/warning/caution boxes (> [!NOTE] in Markdown)
+@use "terminal";   // the pexsh terminal and its games (assets/js/main.js)

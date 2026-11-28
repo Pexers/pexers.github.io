@@ -1,0 +1,32 @@
+---
+layout: null
+permalink: /fs.json
+---
+{%- comment -%}
+  The ~/ tree for the terminal in assets/js/main.js. Same rules as the sidebar:
+  a menu named like a collection is a folder holding that collection's files.
+{%- endcomment -%}
+{%- assign menus = site.menus | sort: 'order' -%}
+{
+  "jekyll": {{ jekyll.version | jsonify }},
+  "home": {
+  {%- for menu in menus %}
+    {%- assign folder = site.collections | where: 'label', menu.slug | first %}
+    {{ menu.slug | jsonify }}: {
+      "url": {{ menu.url | relative_url | jsonify }}
+      {%- if folder %},
+      "files": {
+        {%- assign docs = folder.docs | sort: 'date' | reverse %}
+        {%- for doc in docs %}
+        {{ doc.slug | append: '.md' | jsonify }}: {
+          "url": {{ doc.url | relative_url | jsonify }},
+          "title": {{ doc.title | jsonify }},
+          "date": {{ doc.date | date: '%F' | jsonify }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      }
+      {%- endif %}
+    }{% unless forloop.last %},{% endunless %}
+  {%- endfor %}
+  }
+}

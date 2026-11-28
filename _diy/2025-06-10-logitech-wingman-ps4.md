@@ -1,5 +1,5 @@
 ---
-title: Play PlayStation 4 racing games using ANY steering wheel
+title: Play PS4 racing games using ANY steering wheel
 description: Connecting the Logitech WingMan Formula Force GP (or any other) steering wheel to a PlayStation 4.
 image: https://github.com/user-attachments/assets/87c196e9-2211-4e84-a7c0-a10c570b6eef
 ---
@@ -29,15 +29,12 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
 
 1. Attach steering wheel to tabletop, tighten knobs on top of base.
 2. Plug the 4-pin connector of the pedals' cable into the steering wheel base.
-    <p align="center" style="margin: 1rem 0;">
-        <img src="https://github.com/user-attachments/assets/f9e90f7a-c585-4478-bd52-039212b135ff" width="200">
-    </p>
+
+    ![](https://github.com/user-attachments/assets/f9e90f7a-c585-4478-bd52-039212b135ff){: width="200"}
 3. Plug the power cord connector into the base of the steering wheel.
 4. Connect your steering wheel to your PC via USB. Once connected, gently turn the wheel **fully left and right** to calibrate its range before continuing.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/29a7dabb-cd21-4c94-84cd-c9e19f98eddf" width="200">
-</p>
+![](https://github.com/user-attachments/assets/29a7dabb-cd21-4c94-84cd-c9e19f98eddf){: width="200"}
 
 > [!NOTE]
 > The wheel may move or self-center when first powered on, this is normal.
@@ -47,9 +44,8 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
 1. [Download and install ViGEmBus](https://github.com/nefarius/ViGEmBus/releases).
 2. [Download XOutput](https://github.com/csutorasa/XOutput/releases), extract it, and run the executable.
 3. Confirm that your steering wheel appears in XOutput once connected:
-    <p align="center" style="margin: 1rem 0;">
-        <img src="https://github.com/user-attachments/assets/266e999f-0dd9-47b8-8617-624b4c483efb" width="450">
-    </p>
+
+    ![](https://github.com/user-attachments/assets/266e999f-0dd9-47b8-8617-624b4c483efb){: width="450"}
 4. Click on _Edit_, and map your wheel's axes and buttons to XInput (Xbox controller format) according to your preference. You can use my custom configuration below as a reference:
     ```ini
     [Logitech WingMan Formula Force GP USB(<your_UUID>)]
@@ -88,23 +84,20 @@ The version patcher will enable you to auto-connect to your PlayStation 4 withou
 
 ## Step 4: Connect Everything
 
-1. Turn-on your Playstation 4, and start your favorite racing game.
+1. Turn on your PlayStation 4, and start your favorite racing game.
 2. Launch the patched PS RemotePlay app.
     - The first time you run it, you may be prompted to log in with your PlayStation Network account. You'll then need to manually connect to your PlayStation 4 using a numeric code. On your PS4, go to _Settings_ > _Remote Play Connection Settings_ > _Add Device_ and follow the on-screen instructions.
 3. [Download DS4Emulator](https://github.com/r57zone/DualShock4-emulator/releases).
 4. Once in-game, run the DS4Emulator executable. PS RemotePlay should recognize DS4Emulator as a genuine DualShock 4 controller, allowing you to play with your wheel!
 
-<p align="center">
-    <img src="https://github.com/user-attachments/assets/af9c09d3-5db9-4319-b938-dbdc832737d6" width="600">
-</p>
-
+![](https://github.com/user-attachments/assets/af9c09d3-5db9-4319-b938-dbdc832737d6){: width="600"}
 
 > [!TIP]
 > For the best gameplay experience, connect your PS4 directly to your display via HDMI and use PS Remote Play only for controller input. This minimizes display lag compared to streaming. For optimal stability, connect both your PS4 and PC to your network via ethernet cable.
 
 ## Step 5: Race! 🏁
 
-<p align="center">
-    <strong>Gran Turismo Sport Test Drive</strong><br>
-    <iframe width="480" height="270" src="https://github.com/user-attachments/assets/a00f45bd-9882-45d7-8038-712bad51fbfa" frameborder="0" allowfullscreen></iframe>
-</p>
+<figure>
+    <video src="https://github.com/user-attachments/assets/a00f45bd-9882-45d7-8038-712bad51fbfa" width="480" controls preload="metadata"></video>
+    <figcaption>Gran Turismo Sport Test Drive</figcaption>
+</figure>

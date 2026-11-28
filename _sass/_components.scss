@@ -1,88 +1,68 @@
-// Content components used inside Markdown pages.
+// Content components inside .page-content.
 
-/* Project cards on the home page (_menus/home.md) */
-.card-container {
-    display: grid;
-    gap: 1rem;
-    margin: 1.5rem 0;
+/* Markdown heading markers, as written in the .md file: # section, ## step, ### sub-section.
+   The `/ ""` part keeps screen readers from reading them. */
+.page-content {
+    > h2::before { content: "# " / ""; }
+    > h3::before { content: "## " / ""; }
+    > h4::before { content: "### " / ""; }
+
+    > :is(h2, h3, h4)::before {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
 }
 
-.card {
+/* Folder listing (_includes/listing.html): one row per file, newest first */
+.listing {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.entry {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    padding: 1rem;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    color: inherit;
+    color: var(--text-muted);
     text-decoration: none;
-    transition: background-color var(--ease), border-color var(--ease), transform var(--ease);
+    transition: background-color var(--ease), border-color var(--ease);
 
     &:hover {
         border-color: var(--border-strong);
-        background: var(--surface-raised);
-        color: inherit;
+        background: var(--hover);
     }
 
-    @media (hover: hover) {
-        &:hover {
-            transform: translateY(-2px);
-        }
+    > div {
+        flex: 1;
     }
 
     h3 {
-        margin: 0 0 0.375rem;
-        color: var(--heading);
-        font-size: 1.125rem;
+        margin: 0.25rem 0;
+        font-size: 1.0625rem;
     }
 
     p {
         margin: 0;
-        color: var(--text-muted);
         font-size: 0.9375rem;
         line-height: 1.5;
     }
 
-    small {
-        display: flex;
-        align-items: center;
-        gap: 0.375rem;
-        margin-top: 0.75rem;
-        color: var(--text-muted);
+    .entry-meta {
+        font-family: var(--font-mono);
         font-size: 0.8125rem;
     }
-}
 
-.card-content {
-    flex: 1;
-}
-
-.card-image {
-    flex-shrink: 0;
-    width: 110px;
-    aspect-ratio: 4 / 5;
-    border-radius: 6px;
-    object-fit: cover;
-}
-
-// Small phones: image on top, full width
-@media (max-width: 480px) {
-    .card {
-        flex-direction: column-reverse;
-        align-items: stretch;
+    img {
+        flex-shrink: 0;
+        width: 88px;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius);
+        object-fit: cover;
     }
-
-    .card-image {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-    }
-}
-
-/* Step headings in guides: ## Step 1: ... */
-.page-content h2 {
-    margin: 2.75rem 0 1.25rem;
-    color: var(--text-muted);
-    font-weight: 400;
-    text-align: center;
 }
