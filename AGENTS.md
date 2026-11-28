@@ -9,7 +9,22 @@ A static Jekyll 4 site styled like a UNIX home directory. No theme gem, no frame
 - `docker compose up`, then http://localhost:4000. It rebuilds on save, and build errors appear in the compose output.
 - Changes to `_config.yml` or `_plugins/` need `docker compose restart`.
 - Production build, same as CI: `docker compose run --rm site sh -c "bundle install --quiet && JEKYLL_ENV=production bundle exec jekyll build -d /tmp/out"`
-- There are no tests. Check changes in the browser at desktop width and at mobile width (768px or less).
+- Tests: `docker compose run --rm test`. It starts the site if needed and runs the browser tests in `tests/` against it. CI runs the same command before deploying. Run one file or test with `docker compose run --rm test npx playwright test terminal.spec.js -g games`. Failure screenshots land in `tests/test-results/`.
+- Also check visual changes in the browser at desktop width and at mobile width (768px or less).
+
+## Tests
+
+Playwright tests in `tests/`, a few per core feature. They read the page list from `/fs.json`, so new pages, folders and games are covered without editing a test.
+
+| File | Covers |
+| --- | --- |
+| `site.spec.js` | Every page: status 200, one `<h1>`, no sideways scroll at mobile and desktop width, no broken internal links. The 404 page. Sidebar: current page, Ctrl+B hide, drag resize. Mobile drawer |
+| `terminal.spec.js` | Open/close, `ls`, `cat`, `open` across pages, and every game in `~/.games` starts, runs and quits with Ctrl+C |
+| `fixtures.js` | `test` fails on any JavaScript error. `readHome()` returns the pages from `/fs.json` |
+
+- Test core behavior through what a visitor sees. Don't test game rules, exact styles or copy, and don't add tests for past bugs.
+- When a feature changes, change its test. When it goes away, delete the test.
+- The Playwright image tag in `compose.yaml` must match `@playwright/test` in `tests/package.json`. To update: change both, then `docker compose run --rm --no-deps test npm install --package-lock-only`.
 
 ## The site is a home directory
 
@@ -46,7 +61,8 @@ A menu named like a collection (`diy.md` and `_diy/`) is a folder: the sidebar e
 | `_sass/_alert.scss` | Alert boxes |
 | `_sass/_syntax.scss` | Code highlighting colors (Rouge) |
 | `_sass/_terminal.scss` | The terminal window and game boards |
-| `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on push to `main` |
+| `.github/workflows/deploy.yml` | On push to `main`: builds the site and runs the tests, then deploys to GitHub Pages (Settings > Pages > Source must be "GitHub Actions") |
+| `tests/` | Browser tests (Playwright), see Tests above |
 
 ## Writing content
 
@@ -105,7 +121,7 @@ Text...
 
 - **Sidebar (desktop):** drag the `.resizer` on its right edge to resize it. The limits are `aria-valuemin`/`aria-valuemax` in the layout. Double-click resets it. Dragging it to the far left, `Ctrl+B` or the "hide" row hides it, and the top bar then appears. Width and hidden state are saved in `localStorage`; an inline script in `<head>` restores them before the first paint.
 - **Terminal `pexsh`:** opens with `` ` `` (the key left of `1`), the `>_` buttons, or a click on the blinking cursor. Its files come from `/fs.json`. `help` lists the commands. An open terminal stays open across page changes (`sessionStorage`). On desktop, drag the title bar to move it and the bottom-right grip to resize it. Both are saved in `localStorage`, and double-clicking the title bar resets them.
-- **To add a command:** add a function to the `commands` object. It receives the arguments as an array and writes lines with `print(...)`. Add it to `help` too.
+- **To add a command:** add a function to the `commands` object. It receives the arguments as an array and writes lines with `print(...)`. Add it to `help` too, unless it's a joke: `vim` (read-only: shows the file, `:w` fails with vim's real errors), `:q`, `sudo` and `rm` stay out of `help` to be found.
 - **Hidden files:** `HIDDEN` holds files that exist only in the terminal. `ls -a` shows them, and `help` hints that they exist. The games live in `~/.games` and run as `./snake` or `./tetris`. Keep them hidden: don't link them from pages or the sidebar.
 - **To add a game:** write a function that returns `{ name, score, help, input(action), tick(), render() }`, then add it to `.games` in `HIDDEN`. `tick()` returns the milliseconds until the next tick. `render()` returns plain text, and `{...}` in it is highlighted. Set `over` when the game is lost.
 

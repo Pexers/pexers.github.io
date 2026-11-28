@@ -2,6 +2,10 @@
 _site/
 .jekyll-cache/
 
+# Tests (package-lock.json IS committed)
+node_modules/
+tests/test-results/
+
 # Bundler (Gemfile.lock IS committed)
 .bundle/
 vendor/

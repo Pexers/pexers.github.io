@@ -1,4 +1,5 @@
 # Local preview: `docker compose up` -> http://localhost:4000 (auto-reloads on save)
+# Tests:         `docker compose run --rm test` (starts the site first if it isn't running)
 services:
   site:
     image: ruby:4.0
@@ -14,6 +15,26 @@ services:
     volumes:
       - .:/site
       - gems:/usr/local/bundle # cache installed gems between runs
+    healthcheck: # healthy once the first build is served
+      test: curl -fs -o /dev/null http://localhost:4000/
+      interval: 3s
+      retries: 100
+
+  test:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble # keep in sync with @playwright/test in tests/package.json
+    profiles: [test] # not started by `docker compose up`
+    working_dir: /tests
+    command: sh -c "npm ci --silent && npx playwright test"
+    environment:
+      BASE_URL: http://site:4000
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    volumes:
+      - ./tests:/tests
+      - node_modules:/tests/node_modules # Linux packages stay in the container
+    depends_on:
+      site:
+        condition: service_healthy
 
 volumes:
   gems:
+  node_modules:

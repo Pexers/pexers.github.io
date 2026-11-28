@@ -15,6 +15,14 @@ Press `Ctrl+C` to stop. `docker compose down -v` also deletes the cached gems.
 
 The first run takes about a minute while gems are installed. After that the site starts in a few seconds.
 
+## Test
+
+```sh
+docker compose run --rm test
+```
+
+Runs the browser tests in [tests/](tests) against the site, starting it first if needed. CI runs the same command before every deploy.
+
 ## Add content
 
 | To add... | Create | It appears at |
@@ -32,5 +40,5 @@ Templates, conventions and a map of every file are in [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
-Every push to `main` builds and publishes the site with GitHub Actions ([deploy.yml](.github/workflows/deploy.yml)).
-One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+Every push to `main` tests, builds and publishes the site with GitHub Actions ([deploy.yml](.github/workflows/deploy.yml)).
+One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions**. With "Deploy from a branch", GitHub builds the site with its own old Jekyll 3 instead, and the styles don't load.

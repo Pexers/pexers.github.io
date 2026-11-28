@@ -295,23 +295,21 @@ const commands = {
     },
 
     async cat([target]) {
-        if (!target) return print('usage: cat <file>');
-        const found = resolve(target);
-        if (!found) return print(`cat: ${target}: No such file or directory`);
-        const { node } = found;
-        if (node.files) return print(`cat: ${target}: Is a directory`);
-        if (node.text) return print(node.text);
-        if (node.run) return print(span('^?ELF^B^A^A^@ ▒▒▒▒ ▒▒ ▒▒▒▒▒▒▒ ▒▒▒ (a binary: run it instead)', 't-muted'));
-        const page = new DOMParser().parseFromString(await (await fetch(node.url)).text(), 'text/html');
-        if (node.title) print(span(`---\ntitle: ${node.title}\ndate: ${node.date}\n---`, 't-muted'));
-        const marks = { H2: '# ', H3: '## ', H4: '### ' };
-        for (const block of page.querySelector('.page-content')?.children ?? []) {
-            const text = block.matches('ul, ol')
-                ? [...block.children].map((item) => `  - ${item.textContent.trim().replace(/\s+/g, ' ')}`).join('\n')
-                : block.matches('pre') ? block.textContent.trimEnd() : block.textContent.trim().replace(/\s+/g, ' ');
-            if (text) print(`${marks[block.tagName] ?? ''}${text}`).className = 't-block';
-        }
+        for (const [part, className = ''] of await read('cat', target) ?? []) print(part).className = className;
     },
+
+    // The site is read-only, and so is vim: it shows the file, and saving fails like the real thing.
+    async vim([target]) {
+        if (!target) return print(span('~\n~              VIM - Vi IMproved\n~\n~       type  :q<Enter>  to exit\n~', 't-muted'));
+        const lines = await read('vim', target);
+        if (!lines) return;
+        for (const [part, className = ''] of lines) print(part).className = className;
+        const text = lines.map(([part]) => part.textContent ?? part).join('\n');
+        print(span(`"${target}" [readonly] ${text.split('\n').length}L, ${new Blob([text]).size}B`, 't-muted'));
+    },
+    ':w': () => print("E45: 'readonly' option is set (add ! to override)"),
+    ':w!': () => print("E212: Can't open file for writing"),
+    ':q': () => print(span('You exited vim. Few can say that.', 't-muted')),
 
     open([target]) {
         if (!target) return print('usage: open <file>');
@@ -391,7 +389,32 @@ const commands = {
 };
 commands.ll = (args) => commands.ls(['-l', ...args]);
 commands.please = commands.sudo;
-commands.less = commands.vim = commands.open;
+commands.less = commands.cat;
+commands.vi = commands.vim;
+commands[':wq'] = commands[':w'];
+commands[':wq!'] = commands[':w!'];
+commands[':q!'] = commands[':q'];
+
+// A file's text as [text or node, className] lines, or null after printing why it can't be read.
+async function read(command, target) {
+    if (!target) return print(`usage: ${command} <file>`) && null;
+    const found = resolve(target);
+    const error = !found ? 'No such file or directory' : found.node.files ? 'Is a directory' : '';
+    if (error) return print(`${command}: ${target}: ${error}`) && null;
+    const { node } = found;
+    if (node.text) return [[node.text]];
+    if (node.run) return [[span('^?ELF^B^A^A^@ ▒▒▒▒ ▒▒ ▒▒▒▒▒▒▒ ▒▒▒ (a binary: run it instead)', 't-muted')]];
+    const page = new DOMParser().parseFromString(await (await fetch(node.url)).text(), 'text/html');
+    const lines = node.title ? [[span(`---\ntitle: ${node.title}\ndate: ${node.date}\n---`, 't-muted')]] : [];
+    const marks = { H2: '# ', H3: '## ', H4: '### ' };
+    for (const block of page.querySelector('.page-content')?.children ?? []) {
+        const text = block.matches('ul, ol')
+            ? [...block.children].map((item) => `  - ${item.textContent.trim().replace(/\s+/g, ' ')}`).join('\n')
+            : block.matches('pre') ? block.textContent.trimEnd() : block.textContent.trim().replace(/\s+/g, ' ');
+        if (text) lines.push([`${marks[block.tagName] ?? ''}${text}`, 't-block']);
+    }
+    return lines;
+}
 
 // Tab: complete a command, or a path after it. Several matches are listed.
 function complete() {
@@ -400,7 +423,7 @@ function complete() {
     let folder = '';
     let options;
     if (words.length === 1 && !word.includes('/')) {
-        options = Object.keys(commands).filter((name) => name.startsWith(word));
+        options = Object.keys(commands).filter((name) => name.startsWith(word) && (name[0] !== ':' || word[0] === ':'));
     } else {
         folder = word.slice(0, word.lastIndexOf('/') + 1);
         const base = word.slice(folder.length);

@@ -41,3 +41,4 @@ exclude:
   - README.md
   - LICENSE
   - compose.yaml
+  - tests
