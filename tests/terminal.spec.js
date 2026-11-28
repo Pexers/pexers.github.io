@@ -46,6 +46,7 @@ test('ls, cat and open work on the site files, and the terminal follows to the n
 test('every game in ~/.games takes over the screen, runs, and quits with Ctrl+C', async ({ page }) => {
     const prompt = page.locator('#terminal-input');
     await run(page, 'ls ~/.games');
+    await expect(lastLine(page)).not.toContainText('ls ~/.games');
     const games = (await lastLine(page).innerText()).split(/\s+/).filter(Boolean);
     expect(games.length).toBeGreaterThan(0);
 
