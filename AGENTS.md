@@ -97,7 +97,7 @@ permalink: /         # optional, only for the home page
 - **Sidebar and terminal state:** sidebar width and hidden state, and the terminal's position and size, are saved in `localStorage`. An inline script in `<head>` restores the sidebar before the first paint. An open terminal stays open across pages (`sessionStorage`).
 - **Terminal files:** from `/fs.json`, plus `HIDDEN` for files that exist only in the terminal (`.bashrc`, `~/.games`).
 - **To add a command:** add a function to `commands`. It gets the arguments as an array and writes with `print(...)`. List it in `help`, unless it's an easter egg like `vim`, `sudo` or `rm`.
-- **Full-screen programs** (vim, games): `takeOver(view, { stop, escape?, command? })` hides the shell and shows `view`; `giveBack(view, ...lines)` restores it. Ctrl+C calls `escape` or `stop`, and `command` receives lines typed in the input.
+- **Full-screen programs** (vim, games): `takeOver(view, { stop, escape?, command? })` hides the shell and shows `view`; `giveBack(view, ...lines)` restores it. On touch screens they fill the whole screen, and game boards shrink to fit. Ctrl+C calls `escape` or `stop`, and `command` receives lines typed in the input.
 - **To add a game:** write a function that returns `{ name, score, help, input(action), tick(), render() }` and add it to `.games` in `HIDDEN`. `tick()` returns the milliseconds until the next tick, `render()` returns text where `{...}` is highlighted, and `over` marks a loss. Keep games hidden: never link them from pages or the sidebar.
 
 ## Design

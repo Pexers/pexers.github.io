@@ -1021,11 +1021,19 @@ function play(game) {
     let touch;
     let summary; // the lines printed back in the shell
     let countdown = 0; // seconds left on the game over screen
+    // Shrinks the board (never grows it) so it and the status line fit the screen, e.g. a phone in landscape
+    const fit = () => {
+        const scale = parseFloat(board.style.fontSize) || 1;
+        const [width, height] = [board.offsetWidth / scale, board.offsetHeight / scale];
+        const room = view.clientHeight - status.offsetHeight - 16; // the gap and the board's margins
+        board.style.fontSize = `${Math.min(1, view.clientWidth / width, room / height)}em`;
+    };
     const draw = () => {
-        const end = countdown && ['GAME OVER', ', back to the shell in ', `${countdown}s`, ` (${mobile.matches ? 'tap' : 'q'} skips)`]
+        const end = countdown && ['GAME OVER', ', back to the shell in ', `${countdown}s`, ` (${coarse.matches ? 'tap' : 'q'} skips)`]
             .map((part, i) => (i % 2 ? part : span(part, 't-accent')));
         status.replaceChildren(`${game.name}  score ${game.score}  best ${Math.max(best, game.score)}${game.info?.() ?? ''}  ·  `, ...(end || [game.help]));
         board.replaceChildren(...paint(game.render()));
+        fit();
     };
     const act = (action) => {
         if (running?.stop !== stop) return;
@@ -1157,7 +1165,7 @@ function tetris() {
     const game = {
         name: 'tetris',
         score: 0,
-        help: mobile.matches ? 'tap rotates, swipe moves, swipe down drops' : '←→ move, ↑ rotate, ↓ down, space drops, q or ^C quits',
+        help: coarse.matches ? 'tap rotates, swipe moves, swipe down drops' : '←→ move, ↑ rotate, ↓ down, space drops, q or ^C quits',
         touch: { tap: 'up', down: 'drop' },
         info: () => `  lines ${lines}  level ${level()}`,
     };

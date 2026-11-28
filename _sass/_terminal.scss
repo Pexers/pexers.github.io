@@ -165,6 +165,17 @@
     }
 }
 
+// On phones and tablets, in portrait or landscape, it gets the whole screen
+@media (max-width: $mobile), (pointer: coarse) {
+    .terminal.is-fullscreen {
+        width: 100% !important; // over the window size main.js may have set inline
+        height: 100dvh !important;
+        translate: none !important;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
 .fullscreen {
     position: relative;
     display: flex;
