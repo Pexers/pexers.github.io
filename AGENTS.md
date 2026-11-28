@@ -57,7 +57,7 @@ Guide: `_diy/YYYY-MM-DD-slug.md`. The file name sets the date and the URL.
 ---
 title: Short title
 description: One sentence, shown under the title, in the listing and in SEO tags.
-image: https://...   # listing thumbnail, optional
+image: /assets/img/slug/thumb.jpg   # listing thumbnail, optional
 ---
 
 # Introduction
@@ -71,7 +71,7 @@ Text...
 1. Do this.
 2. Then this:
 
-    ![](https://...){: width="300"}
+    ![]({{ '/assets/img/slug/step1.webp' | relative_url }}){: width="300"}
 
 > [!TIP]
 > Alerts use GitHub syntax: NOTE, TIP, WARNING or CAUTION.
@@ -79,6 +79,7 @@ Text...
 
 - Headings: `#` for sections, `##` for steps, `###` for sub-sections. They render one level down (`#` is an `<h2>`; the title is the only `<h1>`).
 - Images: `![](url){: width="N"}`. A paragraph of only images is centered, so consecutive image lines sit side by side. Inside a list item, leave a blank line and indent the image by 4 spaces.
+- Image files live in `assets/img/<slug>/` and are the page's main weight, so shrink them: WebP at most 2× the displayed width, and the `image:` thumbnail as a JPEG of at most 480px (social previews need JPEG). For example: `docker run --rm -v "$PWD:/w" -w /w alpine:3 sh -c "apk add -q imagemagick imagemagick-webp imagemagick-jpeg && magick photo.jpg -auto-orient -resize '600x>' -strip -quality 80 assets/img/slug/step1.webp"`. Convert animated GIFs with `gif2webp -lossy` (package `libwebp-tools`). Leave videos on GitHub's CDN.
 - Video: `<figure><video src="..." width="480" controls preload="metadata"></video><figcaption>...</figcaption></figure>`.
 
 Menu: `_menus/name.md`, no `title` needed.

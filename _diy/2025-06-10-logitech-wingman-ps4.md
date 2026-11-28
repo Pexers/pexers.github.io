@@ -1,7 +1,7 @@
 ---
 title: Play PS4 racing games using ANY steering wheel
 description: Connecting the Logitech WingMan Formula Force GP (or any other) steering wheel to a PlayStation 4.
-image: https://github.com/user-attachments/assets/87c196e9-2211-4e84-a7c0-a10c570b6eef
+image: /assets/img/logitech-wingman-ps4/thumb.jpg
 ---
 
 # Introduction
@@ -30,11 +30,11 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
 1. Attach steering wheel to tabletop, tighten knobs on top of base.
 2. Plug the 4-pin connector of the pedals' cable into the steering wheel base.
 
-    ![](https://github.com/user-attachments/assets/f9e90f7a-c585-4478-bd52-039212b135ff){: width="200"}
+    ![]({{ '/assets/img/logitech-wingman-ps4/step1-pedals.webp' | relative_url }}){: width="200"}
 3. Plug the power cord connector into the base of the steering wheel.
 4. Connect your steering wheel to your PC via USB. Once connected, gently turn the wheel **fully left and right** to calibrate its range before continuing.
 
-![](https://github.com/user-attachments/assets/29a7dabb-cd21-4c94-84cd-c9e19f98eddf){: width="200"}
+![]({{ '/assets/img/logitech-wingman-ps4/step1-calibrate.webp' | relative_url }}){: width="200"}
 
 > [!NOTE]
 > The wheel may move or self-center when first powered on, this is normal.
@@ -45,7 +45,7 @@ This guide will show you, step by step, how to set up **ANY** steering wheel to 
 2. [Download XOutput](https://github.com/csutorasa/XOutput/releases), extract it, and run the executable.
 3. Confirm that your steering wheel appears in XOutput once connected:
 
-    ![](https://github.com/user-attachments/assets/266e999f-0dd9-47b8-8617-624b4c483efb){: width="450"}
+    ![]({{ '/assets/img/logitech-wingman-ps4/step2-xoutput.webp' | relative_url }}){: width="450"}
 4. Click on _Edit_, and map your wheel's axes and buttons to XInput (Xbox controller format) according to your preference. You can use my custom configuration below as a reference:
     ```ini
     [Logitech WingMan Formula Force GP USB(<your_UUID>)]
@@ -90,7 +90,7 @@ The version patcher will enable you to auto-connect to your PlayStation 4 withou
 3. [Download DS4Emulator](https://github.com/r57zone/DualShock4-emulator/releases).
 4. Once in-game, run the DS4Emulator executable. PS RemotePlay should recognize DS4Emulator as a genuine DualShock 4 controller, allowing you to play with your wheel!
 
-![](https://github.com/user-attachments/assets/af9c09d3-5db9-4319-b938-dbdc832737d6){: width="600"}
+![]({{ '/assets/img/logitech-wingman-ps4/step4-remoteplay.webp' | relative_url }}){: width="600"}
 
 > [!TIP]
 > For the best gameplay experience, connect your PS4 directly to your display via HDMI and use PS Remote Play only for controller input. This minimizes display lag compared to streaming. For optimal stability, connect both your PS4 and PC to your network via ethernet cable.
