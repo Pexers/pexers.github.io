@@ -149,10 +149,15 @@ const promptNodes = () => [span('pexers@github', 't-muted'), ':', span(pathOf(cw
 const scrollDown = () => (screen.scrollTop = screen.scrollHeight);
 const saveSession = () => terminal.open && session('terminal', output.innerHTML);
 
-function print(...parts) {
+function row(parts, className = '') {
     const line = document.createElement('div');
+    line.className = className;
     line.append(...parts);
-    output.append(line);
+    return line;
+}
+
+function print(...parts) {
+    const line = output.appendChild(row(parts));
     while (output.childElementCount > 500) output.firstElementChild.remove();
     return line;
 }
@@ -298,18 +303,11 @@ const commands = {
         for (const [part, className = ''] of await read('cat', target) ?? []) print(part).className = className;
     },
 
-    // The site is read-only, and so is vim: it shows the file, and saving fails like the real thing.
     async vim([target]) {
-        if (!target) return print(span('~\n~              VIM - Vi IMproved\n~\n~       type  :q<Enter>  to exit\n~', 't-muted'));
+        if (!target) return editor();
         const lines = await read('vim', target);
-        if (!lines) return;
-        for (const [part, className = ''] of lines) print(part).className = className;
-        const text = lines.map(([part]) => part.textContent ?? part).join('\n');
-        print(span(`"${target}" [readonly] ${text.split('\n').length}L, ${new Blob([text]).size}B`, 't-muted'));
+        if (lines) editor(target, lines);
     },
-    ':w': () => print("E45: 'readonly' option is set (add ! to override)"),
-    ':w!': () => print("E212: Can't open file for writing"),
-    ':q': () => print(span('You exited vim. Few can say that.', 't-muted')),
 
     open([target]) {
         if (!target) return print('usage: open <file>');
@@ -391,9 +389,6 @@ commands.ll = (args) => commands.ls(['-l', ...args]);
 commands.please = commands.sudo;
 commands.less = commands.cat;
 commands.vi = commands.vim;
-commands[':wq'] = commands[':w'];
-commands[':wq!'] = commands[':w!'];
-commands[':q!'] = commands[':q'];
 
 // A file's text as [text or node, className] lines, or null after printing why it can't be read.
 async function read(command, target) {
@@ -423,7 +418,7 @@ function complete() {
     let folder = '';
     let options;
     if (words.length === 1 && !word.includes('/')) {
-        options = Object.keys(commands).filter((name) => name.startsWith(word) && (name[0] !== ':' || word[0] === ':'));
+        options = Object.keys(commands).filter((name) => name.startsWith(word));
     } else {
         folder = word.slice(0, word.lastIndexOf('/') + 1);
         const base = word.slice(folder.length);
@@ -456,11 +451,13 @@ form.addEventListener('submit', (event) => {
     event.preventDefault();
     const line = input.value;
     input.value = '';
+    if (running?.command) return running.command(line); // vim's : line
     historyIndex = commandHistory.length + 1;
     run(line);
 });
 
 input.addEventListener('keydown', (event) => {
+    if (running) return;
     const key = event.ctrlKey ? `Ctrl+${event.key.toLowerCase()}` : event.key;
     if (key === 'Tab') complete();
     else if (key === 'ArrowUp' || key === 'ArrowDown') {
@@ -486,8 +483,8 @@ terminal.addEventListener('close', () => {
 addEventListener('pagehide', () => terminal.open || session('terminal', null));
 terminal.addEventListener('cancel', (event) => {
     if (!running) return;
-    event.preventDefault(); // Esc quits the game first
-    running.stop();
+    event.preventDefault(); // Esc quits the game first (vim just leaves its : line)
+    (running.escape ?? running.stop)();
 });
 terminal.addEventListener('click', (event) => event.target === terminal && terminal.close()); // the backdrop
 screen.addEventListener('click', (event) => {
@@ -576,6 +573,438 @@ addEventListener('resize', () => terminal.open && restoreTerminalWindow());
 historyIndex = commandHistory.length;
 if (session('terminal') !== null) openTerminal();
 
+/* Full-screen programs (the games and vim). Like on a real terminal, they take over the whole window
+   (the "alternate screen") and hand the shell back on exit. `running` is the program: { stop, escape, command }.
+   Esc calls escape (or stop), and Enter on the input line calls command. */
+
+function takeOver(view, program) {
+    running = program;
+    view.classList.add('fullscreen');
+    form.before(view);
+    terminal.classList.add('is-fullscreen');
+}
+
+function giveBack(view, ...lines) {
+    view.remove();
+    running = null;
+    terminal.classList.remove('is-fullscreen', 'is-typing');
+    updatePrompt();
+    for (const line of lines) print(line);
+    if (terminal.open) input.focus();
+    scrollDown();
+    saveSession();
+}
+
+// vim on a read-only file. Normal and insert modes, the usual motions and edits, undo and redo, all with
+// vim's real messages: the first change warns (W10), :w is refused (E45), and :q with changes too (E37).
+// :q! throws the changes away. Nothing is ever saved.
+const coarse = matchMedia('(pointer: coarse)');
+
+function editor(name, lines = []) {
+    const original = lines.map(([part]) => part.textContent ?? part).join('\n\n');
+    let rows = original.split('\n');
+    let r = 0;
+    let c = 0;
+    let want = 0; // the column j and k aim for, like vim's curswant
+    let insert = false;
+    let typing = false; // on the : line, which is the terminal's own input
+    let warned = false;
+    let pending = null; // an operator (d, c, y) or g, r, Z waiting for its next key
+    let count = '';
+    let register = { text: '', line: false };
+    let timer;
+    const undo = [];
+    const redo = [];
+
+    const view = document.createElement('div');
+    const page = Object.assign(document.createElement('div'), { className: 'vim-page', tabIndex: -1 });
+    const message = span('');
+    const ruler = span('', 't-muted');
+    view.append(page, row([message, ruler], 'vim-status'));
+    const intro = name ? null : Object.assign(document.createElement('div'), {
+        className: 'vim-intro',
+        textContent: 'VIM - Vi IMproved\n\nedit away, nothing here is ever saved\n\ntype  :q<Enter>  to exit',
+    });
+    if (intro) view.append(intro);
+    const say = (text, className = '') => Object.assign(message, { textContent: text, className });
+    const opened = () => say(name ? `"${name}" [readonly] ${rows.length}L, ${new Blob([rows.join('\n')]).size}B` : '');
+    opened();
+
+    const modified = () => rows.join('\n') !== original;
+    const lineHeight = () => parseFloat(getComputedStyle(page).lineHeight);
+    const firstNonBlank = (i) => Math.max(0, rows[i].search(/\S/));
+    const kind = (ch) => (ch === undefined || /\s/.test(ch) ? 0 : /\w/.test(ch) ? 1 : 2);
+
+    function render() {
+        r = Math.max(0, Math.min(r, rows.length - 1));
+        c = Math.max(0, Math.min(c, rows[r].length - (insert ? 0 : 1))); // normal mode sits on a character
+        const text = rows[r];
+        const cursor = span(text[c] ?? ' ', 'vim-cursor');
+        page.replaceChildren(...rows.map((line, i) => row(i === r ? [text.slice(0, c), cursor, text.slice(c + 1)] : [line])));
+        if (intro && modified()) intro.remove();
+        const free = page.clientHeight - page.lastChild.offsetTop - page.lastChild.offsetHeight;
+        for (let i = Math.floor(free / lineHeight()); i > 0; i--) page.append(row(['~'], 't-muted'));
+        const line = cursor.parentNode;
+        if (line.offsetTop < page.scrollTop || line.offsetHeight > page.clientHeight) page.scrollTop = line.offsetTop;
+        else if (line.offsetTop + line.offsetHeight > page.scrollTop + page.clientHeight) {
+            page.scrollTop = line.offsetTop + line.offsetHeight - page.clientHeight;
+        }
+        update();
+    }
+
+    function update() {
+        const max = page.scrollHeight - page.clientHeight;
+        const where = max <= 0 ? 'All' : page.scrollTop <= 0 ? 'Top' : page.scrollTop >= max - 1 ? 'Bot' : `${Math.round((100 * page.scrollTop) / max)}%`;
+        const empty = rows.length === 1 && !rows[0];
+        ruler.textContent = `${empty ? '0,0-1' : `${r + 1},${rows[r] ? c + 1 : '0-1'}`}      ${where}`;
+    }
+
+    // The first change to the file warns once, like vim. In insert mode, "-- INSERT --" comes back after a second.
+    function warn() {
+        if (warned || !modified()) return;
+        warned = true;
+        say('W10: Warning: Changing a readonly file');
+        clearTimeout(timer);
+        timer = setTimeout(() => insert && say('-- INSERT --', 'vim-mode'), 1000);
+    }
+
+    const snapshot = () => {
+        undo.push({ rows: [...rows], r, c });
+        redo.length = 0;
+    };
+    const unchanged = () => undo.at(-1)?.rows.join('\n') === rows.join('\n');
+    // One undo step per command
+    function edit(change) {
+        snapshot();
+        change();
+        if (unchanged()) undo.pop();
+    }
+    function restore(from, to) {
+        const state = from.pop();
+        if (!state) return say(from === undo ? 'Already at oldest change' : 'Already at newest change');
+        to.push({ rows: [...rows], r, c });
+        ({ rows, r, c } = state);
+        want = c;
+        say(from === undo ? `1 change; before #${undo.length + 1}` : `1 change; after #${undo.length}`);
+    }
+
+    function goLine(i) {
+        r = Math.max(0, Math.min(rows.length - 1, i));
+        c = want = firstNonBlank(r);
+    }
+    // Index after the word at i and the blanks that follow it
+    function wordEnd(text, i) {
+        const k = kind(text[i]);
+        if (k) while (i < text.length && kind(text[i]) === k) i++;
+        while (i < text.length && !kind(text[i])) i++;
+        return i;
+    }
+    function nextWord() {
+        const i = wordEnd(rows[r], c);
+        if (i < rows[r].length || r === rows.length - 1) c = i;
+        else c = firstNonBlank(++r);
+    }
+    function previousWord() {
+        let text = rows[r];
+        let i = c;
+        while (i > 0 && !kind(text[i - 1])) i--;
+        if (i === 0 && r > 0 && (c === 0 || !kind(text[0]))) {
+            text = rows[--r];
+            i = text.length;
+            while (i > 0 && !kind(text[i - 1])) i--;
+        }
+        const k = kind(text[i - 1]);
+        while (k && i > 0 && kind(text[i - 1]) === k) i--;
+        c = i;
+    }
+
+    // Cursor motions, shared by both modes. Returns whether `key` was one.
+    function move(key, n = 1) {
+        const height = Math.max(1, Math.floor(page.clientHeight / lineHeight()));
+        const half = Math.ceil(height / 2);
+        const vertical = {
+            j: n, ArrowDown: n, Enter: n, '+': n, k: -n, ArrowUp: -n, '-': -n,
+            'Ctrl+f': height * n, PageDown: height * n, 'Ctrl+b': -height * n, PageUp: -height * n, 'Ctrl+d': half, 'Ctrl+u': -half,
+        };
+        if (key in vertical) {
+            r = Math.max(0, Math.min(rows.length - 1, r + vertical[key]));
+            if (/Ctrl|Page/.test(key)) page.scrollBy(0, vertical[key] * lineHeight()); // the screen moves with the cursor
+            if (['Enter', '+', '-'].includes(key)) c = want = firstNonBlank(r);
+            else c = want;
+            return true;
+        }
+        const horizontal = {
+            h: () => (c -= n), ArrowLeft: () => (c -= n), Backspace: () => (c -= n),
+            l: () => (c += n), ArrowRight: () => (c += n), ' ': () => (c += n),
+            0: () => (c = 0), Home: () => (c = 0), '^': () => (c = firstNonBlank(r)),
+            $: () => (c = Infinity), End: () => (c = Infinity),
+            w: () => { for (let i = 0; i < n; i++) nextWord(); },
+            b: () => { for (let i = 0; i < n; i++) previousWord(); },
+        };
+        if (!(key in horizontal)) return false;
+        horizontal[key]();
+        c = Math.max(0, Math.min(c, rows[r].length - (insert ? 0 : 1)));
+        want = key === '$' || key === 'End' ? Infinity : c;
+        return true;
+    }
+
+    // Removes characters [from, to) of the cursor line into the register
+    function cut(from, to) {
+        const text = rows[r];
+        register = { text: text.slice(from, to), line: false };
+        rows[r] = text.slice(0, from) + text.slice(to);
+        c = want = from;
+    }
+    function put(after) {
+        const { text, line } = register;
+        if (line) {
+            const at = r + (after ? 1 : 0);
+            rows.splice(at, 0, ...text.split('\n'));
+            return goLine(at);
+        }
+        const at = Math.min(rows[r].length, c + (after && rows[r] ? 1 : 0));
+        rows[r] = rows[r].slice(0, at) + text + rows[r].slice(at);
+        c = want = at + text.length - 1;
+    }
+    function insertText(text) {
+        const [first, ...more] = text.split(/\r?\n/);
+        const line = rows[r];
+        if (!more.length) {
+            rows[r] = line.slice(0, c) + first + line.slice(c);
+            c += first.length;
+        } else {
+            rows.splice(r, 1, line.slice(0, c) + first, ...more.slice(0, -1), more.at(-1) + line.slice(c));
+            r += more.length;
+            c = more.at(-1).length;
+        }
+        want = c;
+    }
+
+    function startInsert() {
+        snapshot(); // the whole insert is one undo step
+        insert = true;
+        view.classList.add('is-insert');
+        say('-- INSERT --', 'vim-mode');
+    }
+    function stopInsert() {
+        insert = false;
+        view.classList.remove('is-insert');
+        if (unchanged()) undo.pop();
+        c = want = Math.max(0, c - 1);
+        clearTimeout(timer);
+        say('');
+    }
+
+    function insertKey(key) {
+        const line = rows[r];
+        if (key === 'Escape' || key === 'Ctrl+c' || key === 'Ctrl+[') stopInsert();
+        else if (key === 'Enter') insertText('\n');
+        else if (key === 'Tab') insertText('\t');
+        else if (key === 'Backspace') {
+            if (c > 0) rows[r] = line.slice(0, c - 1) + line.slice(c--);
+            else if (r > 0) {
+                c = rows[r - 1].length;
+                rows.splice(r - 1, 2, rows[r - 1] + line);
+                r--;
+            }
+            want = c;
+        } else if (key === 'Delete') {
+            if (c < line.length) rows[r] = line.slice(0, c) + line.slice(c + 1);
+            else if (r < rows.length - 1) rows.splice(r, 2, line + rows[r + 1]);
+        } else if (key.length === 1) insertText(key);
+        else return move(key);
+        return true;
+    }
+
+    // The second key of dd, cw, yy, gg, r<char>, ZZ...
+    function operator({ op, n, counted }, key) {
+        const line = rows[r];
+        if (op === 'g' && key === 'g') goLine(counted ? n - 1 : 0);
+        else if (op === 'Z' && key === 'Z') command('x');
+        else if (op === 'Z' && key === 'Q') command('q!');
+        else if (op === 'r' && key.length === 1 && c + n <= line.length) {
+            edit(() => (rows[r] = line.slice(0, c) + key.repeat(n) + line.slice(c + n)));
+            c += n - 1;
+        } else if ('dcy'.includes(op) && key === op) {
+            register = { text: rows.slice(r, r + n).join('\n'), line: true };
+            if (op === 'd') edit(() => {
+                rows.splice(r, n);
+                if (!rows.length) rows.push('');
+                goLine(r);
+            });
+            if (op === 'c') {
+                startInsert();
+                rows.splice(r, n, '');
+                c = 0;
+            }
+        } else if ('dcy'.includes(op) && (key === 'w' || key === '$')) {
+            let end = c;
+            if (key === '$') end = line.length;
+            else for (let i = 0; i < n; i++) end = wordEnd(line, end);
+            if (op === 'c' && key === 'w') while (end > c + 1 && !kind(line[end - 1])) end--; // cw leaves the blanks, like ce
+            if (op === 'y') register = { text: line.slice(c, end), line: false };
+            else if (op === 'd') edit(() => cut(c, end));
+            else {
+                startInsert();
+                cut(c, end);
+            }
+        }
+        return true;
+    }
+
+    function normalKey(key) {
+        if (pending) {
+            const waiting = pending;
+            pending = null;
+            return key === 'Escape' || operator(waiting, key);
+        }
+        if (/^[1-9]$/.test(key) || (key === '0' && count)) return Boolean((count += key));
+        const n = Number(count) || 1;
+        const counted = Boolean(count);
+        count = '';
+        if (key.length === 1 && 'dcygrZ'.includes(key)) return Boolean((pending = { op: key, n, counted }));
+        if (move(key, n)) return true;
+        const line = rows[r];
+        switch (key) {
+            case 'G': goLine(counted ? n - 1 : rows.length - 1); break;
+            case 'i': startInsert(); break;
+            case 'a': startInsert(); c = Math.min(c + 1, line.length); break;
+            case 'I': startInsert(); c = firstNonBlank(r); break;
+            case 'A': startInsert(); c = line.length; break;
+            case 'o': startInsert(); rows.splice(++r, 0, ''); c = 0; break;
+            case 'O': startInsert(); rows.splice(r, 0, ''); c = 0; break;
+            case 'x': edit(() => cut(c, Math.min(line.length, c + n))); break;
+            case 'X': edit(() => cut(Math.max(0, c - n), c)); break;
+            case 'D': edit(() => cut(c, line.length)); break;
+            case 's': startInsert(); cut(c, Math.min(line.length, c + n)); break;
+            case 'S': startInsert(); rows[r] = ''; c = 0; break;
+            case 'C': startInsert(); cut(c, line.length); break;
+            case 'p': edit(() => put(true)); break;
+            case 'P': edit(() => put(false)); break;
+            case 'J': edit(() => {
+                for (let i = 0; i < Math.max(1, n - 1) && r < rows.length - 1; i++) {
+                    const [a, b] = [rows[r].trimEnd(), rows[r + 1].trimStart()];
+                    rows.splice(r, 2, a && b ? `${a} ${b}` : a + b);
+                    c = want = a.length;
+                }
+            }); break;
+            case '~': edit(() => {
+                const end = Math.min(line.length, c + n);
+                const flip = (ch) => (ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase());
+                rows[r] = line.slice(0, c) + [...line.slice(c, end)].map(flip).join('') + line.slice(end);
+                c = want = end;
+            }); break;
+            case 'u': restore(undo, redo); break;
+            case 'Ctrl+r': restore(redo, undo); break;
+            case ':': startTyping(); break;
+            case 'Ctrl+g': say(`"${name || '[No Name]'}"${modified() ? ' [Modified]' : ''} [readonly] ${rows.length} lines --${Math.round((100 * (r + 1)) / rows.length)}%--`); break;
+            case 'Ctrl+c': say('Type  :qa  and press <Enter> to exit Vim'); break;
+            case 'Escape': break; // does nothing, like in vim
+            default: return false;
+        }
+        return true;
+    }
+
+    function startTyping() {
+        typing = true;
+        terminal.classList.add('is-typing');
+        promptLabel.textContent = ':';
+        input.focus();
+    }
+    function stopTyping() {
+        typing = false;
+        input.value = '';
+        terminal.classList.remove('is-typing');
+        page.focus();
+    }
+    function command(line) {
+        const cmd = line.trim();
+        stopTyping();
+        const write = name ? "E45: 'readonly' option is set (add ! to override)" : 'E32: No file name';
+        const force = name ? `"${name}" E212: Can't open file for writing` : 'E32: No file name';
+        const unsaved = 'E37: No write since last change (add ! to override)';
+        if (/^\d+$/.test(cmd)) goLine(Number(cmd) - 1);
+        else if (['q!', 'qa!', 'quit!', 'qall!', 'cq'].includes(cmd)) return stop(true);
+        else if (['q', 'qa', 'quit', 'qall'].includes(cmd)) return modified() ? say(unsaved) : stop(true);
+        else if (['x', 'xa', 'exit'].includes(cmd)) return modified() ? say(write) : stop(true); // :x only writes when changed
+        else if (['w', 'wa', 'wq', 'wqa'].includes(cmd)) say(write);
+        else if (['w!', 'wq!', 'x!'].includes(cmd)) say(force);
+        else if (cmd === 'e!') {
+            if (!name) return say('E32: No file name');
+            edit(() => (rows = original.split('\n')));
+            opened();
+        } else if (cmd) say(`E492: Not an editor command: ${cmd}`);
+        render();
+    }
+
+    const onKey = (event) => {
+        if (event.metaKey || event.altKey) return;
+        const key = event.ctrlKey ? `Ctrl+${event.key.toLowerCase()}` : event.key;
+        if (key === 'Ctrl+c' && !getSelection().isCollapsed) return; // copy
+        if (typing) {
+            if (key === 'Escape' || key === 'Ctrl+c' || (key === 'Backspace' && !input.value)) stopTyping();
+            else return; // typed into the : line
+        } else if (!(insert ? insertKey(key) : normalKey(key)) && key.length !== 1 && key !== 'Tab') return; // Ctrl+V pastes, F12...
+        event.preventDefault();
+        event.stopPropagation();
+        if (running?.stop !== stop) return; // quit
+        if (!typing) render();
+        warn();
+    };
+    function stop(quit) {
+        if (running?.stop !== stop) return;
+        clearTimeout(timer);
+        document.removeEventListener('keydown', onKey, true);
+        giveBack(view, ...(quit === true ? [span('You exited vim. Few can say that.', 't-muted')] : []));
+    }
+
+    takeOver(view, { stop, escape: stopTyping, command });
+    document.addEventListener('keydown', onKey, true);
+    page.addEventListener('paste', (event) => {
+        if (!insert) return;
+        event.preventDefault();
+        insertText(event.clipboardData.getData('text'));
+        render();
+        warn();
+    });
+    // Scrolling away from the cursor brings it along, like in vim
+    page.addEventListener('scroll', () => {
+        const lines = [...page.children].slice(0, rows.length);
+        const bottom = page.scrollTop + page.clientHeight;
+        const line = lines[r];
+        let i = -1;
+        if (line.offsetTop + line.offsetHeight <= page.scrollTop) i = lines.findIndex((l) => l.offsetTop + l.offsetHeight > page.scrollTop);
+        else if (line.offsetTop >= bottom) i = lines.findLastIndex((l) => l.offsetTop < bottom);
+        if (i < 0) return update();
+        r = i;
+        c = want;
+        render();
+    });
+    // A click puts the cursor there. Touch screens have no : key, so a tap opens the : line.
+    page.addEventListener('click', (event) => {
+        if (!getSelection().isCollapsed) return;
+        if (coarse.matches) return startTyping();
+        const line = event.target.closest('.vim-page > div');
+        const i = [...page.children].indexOf(line);
+        if (i < 0 || i >= rows.length) return;
+        const range = document.caretRangeFromPoint?.(event.clientX, event.clientY);
+        const at = document.caretPositionFromPoint?.(event.clientX, event.clientY)
+            ?? (range && { offsetNode: range.startContainer, offset: range.startOffset });
+        let column = 0;
+        for (const node of line.childNodes) {
+            if (at && node.contains(at.offsetNode)) {
+                column += at.offset;
+                break;
+            }
+            column += node.textContent.length;
+        }
+        r = i;
+        c = want = column;
+        render();
+    });
+    page.focus();
+    render();
+}
 /* Games, run from ~/.games. A game has a score, a help line, input(action), tick() -> ms until
    the next tick, render() -> text frame ("{...}" is highlighted), and sets `over` when lost. */
 
@@ -584,10 +1013,13 @@ const paint = (frame) => frame.split(/\{([^}]*)\}/).map((part, i) => (i % 2 ? sp
 
 function play(game) {
     const best = Number(local(`best-${game.name}`)) || 0;
-    const status = print();
+    const status = document.createElement('div');
     const board = Object.assign(document.createElement('pre'), { className: 'game', tabIndex: -1 });
+    const view = Object.assign(document.createElement('div'), { className: 'game-screen' });
+    view.append(status, board);
     let timer;
     let touch;
+    let summary; // the lines printed back in the shell
     const draw = () => {
         status.textContent = `${game.name}  score ${game.score}  best ${Math.max(best, game.score)}${game.info?.() ?? ''}  ·  ${game.help}`;
         board.replaceChildren(...paint(game.render()));
@@ -627,32 +1059,31 @@ function play(game) {
         event.preventDefault();
         act(game.touch?.[gesture] ?? gesture);
     };
+    // The first call ends the game; when it was lost, the last frame stays up for a moment.
+    // The next call (that timer, Esc, or closing the terminal) hands the shell back.
     function stop(signal) {
         if (running?.stop !== stop) return;
         clearTimeout(timer);
         document.removeEventListener('keydown', onKey, true);
-        board.removeEventListener('touchstart', onTouchStart);
-        board.removeEventListener('touchend', onTouchEnd);
-        running = null;
-        terminal.classList.remove('is-playing');
-        draw();
-        if (signal) print(signal);
-        const record = game.score > best;
-        if (record) local(`best-${game.name}`, game.score);
-        print(`${game.over ? 'Game over' : 'Quit'}. Score ${game.score}${record ? ', a new best!' : ''}`);
-        if (terminal.open) input.focus();
-        scrollDown();
-        saveSession();
+        if (!summary) {
+            const record = game.score > best;
+            if (record) local(`best-${game.name}`, game.score);
+            summary = [...(signal ? [signal] : []), `${game.over ? 'Game over' : 'Quit'}. Score ${game.score}${record ? ', a new best!' : ''}`];
+            if (game.over && terminal.open) {
+                draw();
+                status.append(span('  GAME OVER', 't-accent'));
+                timer = setTimeout(stop, 1500);
+                return;
+            }
+        }
+        giveBack(view, ...summary);
     }
-    output.append(board);
-    running = { stop };
-    terminal.classList.add('is-playing');
+    takeOver(view, { stop });
     document.addEventListener('keydown', onKey, true);
     board.addEventListener('touchstart', onTouchStart, { passive: true });
     board.addEventListener('touchend', onTouchEnd);
     board.focus();
     draw();
-    scrollDown();
     timer = setTimeout(tick, 400);
 }
 

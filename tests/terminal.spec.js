@@ -43,22 +43,46 @@ test('ls, cat and open work on the site files, and the terminal follows to the n
     await expect(output(page)).toContainText('no-such-command');
 });
 
-test('every game in ~/.games starts, runs, and quits with Ctrl+C', async ({ page }) => {
-    const terminal = page.locator('#terminal');
+test('every game in ~/.games takes over the screen, runs, and quits with Ctrl+C', async ({ page }) => {
+    const prompt = page.locator('#terminal-input');
     await run(page, 'ls ~/.games');
     const games = (await lastLine(page).innerText()).split(/\s+/).filter(Boolean);
     expect(games.length).toBeGreaterThan(0);
 
     for (const game of games) {
         await run(page, `~/.games/${game}`);
-        await expect(terminal, game).toHaveClass(/is-playing/);
-        const board = page.locator('.game').last();
+        const board = page.locator('.game');
+        await expect(board, game).toBeVisible();
+        await expect(prompt, game).toBeHidden();
         const start = await board.innerText();
         await expect.poll(() => board.innerText(), { message: `${game} board changes on its own` }).not.toBe(start);
 
         await page.keyboard.press('Control+c');
-        await expect(terminal, game).not.toHaveClass(/is-playing/);
+        await expect(board, game).toHaveCount(0);
         await expect(lastLine(page)).toContainText('Score');
-        await expect(page.locator('#terminal-input')).toBeFocused();
+        await expect(prompt).toBeFocused();
     }
+});
+
+test('vim takes over the screen and edits, but only :q! leaves with changes', async ({ page }) => {
+    const prompt = page.locator('#terminal-input');
+    const vim = page.locator('.vim-page');
+    await run(page, 'vim ~/.bashrc');
+    await expect(vim).toContainText('.bashrc');
+    await expect(page.locator('.terminal-output')).toBeHidden();
+
+    await page.keyboard.press('i');
+    await page.keyboard.type('hello ');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(vim).toContainText('hello # ~/.bashrc');
+
+    await page.keyboard.type(':q');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.vim-status')).toContainText('E37');
+
+    await page.keyboard.type(':q!');
+    await page.keyboard.press('Enter');
+    await expect(vim).toHaveCount(0);
+    await expect(prompt).toBeFocused();
 });
