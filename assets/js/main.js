@@ -1020,13 +1020,17 @@ function play(game) {
     let timer;
     let touch;
     let summary; // the lines printed back in the shell
+    let countdown = 0; // seconds left on the game over screen
     const draw = () => {
-        status.textContent = `${game.name}  score ${game.score}  best ${Math.max(best, game.score)}${game.info?.() ?? ''}  ·  ${game.help}`;
+        const end = countdown && ['GAME OVER', ', back to the shell in ', `${countdown}s`, ` (${mobile.matches ? 'tap' : 'q'} skips)`]
+            .map((part, i) => (i % 2 ? part : span(part, 't-accent')));
+        status.replaceChildren(`${game.name}  score ${game.score}  best ${Math.max(best, game.score)}${game.info?.() ?? ''}  ·  `, ...(end || [game.help]));
         board.replaceChildren(...paint(game.render()));
     };
     const act = (action) => {
         if (running?.stop !== stop) return;
         if (action === 'quit') return stop();
+        if (countdown) return;
         game.input(action);
         if (game.over) stop();
         else draw();
@@ -1057,25 +1061,26 @@ function play(game) {
         const gesture = Math.max(Math.abs(dx), Math.abs(dy)) < 20 ? 'tap'
             : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
         event.preventDefault();
-        act(game.touch?.[gesture] ?? gesture);
+        act(countdown && gesture === 'tap' ? 'quit' : game.touch?.[gesture] ?? gesture);
     };
-    // The first call ends the game; when it was lost, the last frame stays up for a moment.
-    // The next call (that timer, Esc, or closing the terminal) hands the shell back.
+    const count = (seconds) => {
+        if (!seconds) return stop();
+        countdown = seconds;
+        draw();
+        timer = setTimeout(count, 1000, seconds - 1);
+    };
+    // The first call ends the game; when it was lost, the last frame stays up for a 5s countdown.
+    // The next call (the countdown, q, ^C, Esc, or closing the terminal) hands the shell back.
     function stop(signal) {
         if (running?.stop !== stop) return;
         clearTimeout(timer);
-        document.removeEventListener('keydown', onKey, true);
         if (!summary) {
             const record = game.score > best;
             if (record) local(`best-${game.name}`, game.score);
             summary = [...(signal ? [signal] : []), `${game.over ? 'Game over' : 'Quit'}. Score ${game.score}${record ? ', a new best!' : ''}`];
-            if (game.over && terminal.open) {
-                draw();
-                status.append(span('  GAME OVER', 't-accent'));
-                timer = setTimeout(stop, 1500);
-                return;
-            }
+            if (game.over && terminal.open) return count(5);
         }
+        document.removeEventListener('keydown', onKey, true);
         giveBack(view, ...summary);
     }
     takeOver(view, { stop });
@@ -1191,7 +1196,7 @@ function tetris() {
     game.render = () => {
         const falling = new Set(piece.cells.map(([x, y]) => `${piece.x + x},${piece.y + y}`));
         const preview = [0, 1].map((y) => [0, 1, 2, 3].map((x) => (next.cells.some(([cx, cy]) => cx === x && cy === y) ? '[]' : '  ')).join(''));
-        const side = ['', '   next', `   ${preview[0]}`, `   ${preview[1]}`];
+        const side = ['   next', '', `   ${preview[0]}`, `   ${preview[1]}`];
         const rows = grid.map((row, y) => `<!${row.map((full, x) => (falling.has(`${x},${y}`) ? '{[]}' : full ? '[]' : ' .')).join('')}!>${side[y] ?? ''}`);
         rows.push(`<!${'=='.repeat(width)}!>`, `  ${'\\/'.repeat(width)}`);
         return rows.join('\n');
