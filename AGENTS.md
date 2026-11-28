@@ -99,6 +99,7 @@ permalink: /         # optional, only for the home page
 - **To add a command:** add a function to `commands`. It gets the arguments as an array and writes with `print(...)`. List it in `help`, unless it's an easter egg like `vim`, `sudo` or `rm`.
 - **Full-screen programs** (vim, games): `takeOver(view, { stop, escape?, command? })` hides the shell and shows `view`; `giveBack(view, ...lines)` restores it. On touch screens they fill the whole screen, and game boards shrink to fit. Ctrl+C calls `escape` or `stop`, and `command` receives lines typed in the input.
 - **To add a game:** write a function that returns `{ name, score, help, input(action), tick(), render() }` and add it to `.games` in `HIDDEN`. `tick()` returns the milliseconds until the next tick, `render()` returns text where `{...}` is highlighted, and `over` marks a loss. Keep games hidden: never link them from pages or the sidebar.
+- **Text art:** `span()` and `paint()` put box-drawing and block characters (`─│┌█`) in one-column `.cell`s, because Android's monospace font lacks them and the fallback font is wider. Use those helpers for art; other non-ASCII characters are not fixed.
 
 ## Design
 

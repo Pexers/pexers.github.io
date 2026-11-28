@@ -142,7 +142,15 @@ try {
     commandHistory = JSON.parse(local('history')) ?? [];
 } catch {}
 
-const span = (text, className = '') => Object.assign(document.createElement('span'), { textContent: text, className });
+// Android's monospace font has no box-drawing or block characters (─ │ ┌ █), so the browser borrows them from
+// fonts of another width and the columns drift. Each one gets its own cell, exactly one character wide.
+const cells = (text) => text.split(/([\u2500-\u259f])/).filter(Boolean)
+    .map((part) => (/^[\u2500-\u259f]$/.test(part) ? Object.assign(document.createElement('span'), { textContent: part, className: 'cell' }) : part));
+const span = (text, className = '') => {
+    const element = Object.assign(document.createElement('span'), { className });
+    element.append(...cells(text));
+    return element;
+};
 const link = (text, href, className = '') => Object.assign(document.createElement('a'), { textContent: text, href, className });
 const pathOf = (parts) => ['~', ...parts].join('/');
 const promptNodes = () => [span('pexers@github', 't-muted'), ':', span(pathOf(cwd), 't-path'), '$'];
@@ -1009,7 +1017,7 @@ function editor(name, lines = []) {
    the next tick, render() -> text frame ("{...}" is highlighted), and sets `over` when lost. */
 
 const ACTIONS = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ' ': 'drop', q: 'quit' };
-const paint = (frame) => frame.split(/\{([^}]*)\}/).map((part, i) => (i % 2 ? span(part, 't-accent') : part));
+const paint = (frame) => frame.split(/\{([^}]*)\}/).flatMap((part, i) => (i % 2 ? [span(part, 't-accent')] : cells(part)));
 
 function play(game) {
     const best = Number(local(`best-${game.name}`)) || 0;

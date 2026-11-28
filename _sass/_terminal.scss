@@ -141,6 +141,12 @@
     color: var(--accent);
 }
 
+// A box-drawing character, kept to one column whatever font it comes from (see cells() in main.js)
+.cell {
+    display: inline-block;
+    width: 1ch;
+}
+
 // A full-screen program (a game, vim) replaces the output and the prompt until it exits
 .is-fullscreen {
     .terminal-screen {
