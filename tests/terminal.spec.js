@@ -2,7 +2,7 @@
 import { test, expect, readHome } from './fixtures.js';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.keyboard.press('Backquote');
     await expect(page.locator('#terminal-input')).toBeFocused();
 });

@@ -13,7 +13,7 @@ export { expect };
 
 // The site's pages, read from /fs.json (the same tree the sidebar and the terminal show).
 export async function readHome(request) {
-    const { home } = await (await request.get('/fs.json')).json();
+    const { home } = await (await request.get('fs.json')).json();
     const entries = Object.entries(home);
     const folders = entries.filter(([, node]) => node.files);
     const urls = entries.flatMap(([, node]) => [node.url, ...Object.values(node.files ?? {}).map((file) => file.url)]);

@@ -16,7 +16,7 @@ services:
       - .:/site
       - gems:/usr/local/bundle # cache installed gems between runs
     healthcheck: # healthy once the first build is served
-      test: curl -fs -o /dev/null http://localhost:4000/
+      test: curl -fs -o /dev/null http://localhost:4000/me/
       interval: 3s
       retries: 100
 
@@ -26,7 +26,7 @@ services:
     working_dir: /tests
     command: sh -c "npm ci --silent && npx playwright test"
     environment:
-      BASE_URL: http://site:4000
+      BASE_URL: http://site:4000/me/
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
     volumes:
       - ./tests:/tests

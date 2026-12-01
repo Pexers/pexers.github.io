@@ -6,9 +6,9 @@ A static Jekyll 4 site styled like a UNIX home directory. No theme gem, no frame
 
 ## Run and check
 
-- `docker compose up`, then http://localhost:4000. It rebuilds on save, and build errors appear in the compose output. Changes to `_config.yml` or `_plugins/` need `docker compose restart`.
+- `docker compose up`, then http://localhost:4000/me/. It rebuilds on save, and build errors appear in the compose output. Changes to `_config.yml` or `_plugins/` need `docker compose restart`.
 - Tests: `docker compose run --rm test`. It starts the site if needed; CI runs the same command. One file or test: `docker compose run --rm test npx playwright test terminal.spec.js -g games`. Failure screenshots land in `tests/test-results/`.
-- Production build, same as CI: `docker compose run --rm site sh -c "bundle install --quiet && JEKYLL_ENV=production bundle exec jekyll build -d /tmp/out"`
+- Production build, same as CI: `docker compose run --rm site sh -c "bundle install --quiet && JEKYLL_ENV=production bundle exec jekyll build -d /tmp/out/me && cp -r _root/. /tmp/out/ && cp /tmp/out/me/404.html /tmp/out/"`
 - Check visual changes in the browser at desktop width and at mobile width (768px or less).
 
 ## Tests
@@ -23,11 +23,13 @@ Playwright, a few tests per core feature: `site.spec.js` (pages, 404, sidebar, m
 
 File names are URLs and sidebar entries. Menus are named only by their file name (heading, tab and SEO show `~/name`); guides have a `title`.
 
+The site lives under `/me/` (`baseurl` in `_config.yml`) so other repos can publish at `pexers.github.io/<repo>/`. The root `pexers.github.io/` only redirects to `/me/` (`_root/index.html`). Permalinks leave out `/me`; `relative_url` adds it.
+
 | File | Sidebar | URL |
 | --- | --- | --- |
-| `_menus/whoami.md` | `whoami` (file) | `/whoami/` |
-| `_menus/diy.md` | `diy/` (folder) | `/` (set by `permalink`) |
-| `_diy/2024-09-21-some-guide.md` | `diy/some-guide.md` | `/diy/some-guide/` |
+| `_menus/whoami.md` | `whoami` (file) | `/me/whoami/` |
+| `_menus/diy.md` | `diy/` (folder) | `/me/` (set by `permalink: /`) |
+| `_diy/2024-09-21-some-guide.md` | `diy/some-guide.md` | `/me/diy/some-guide/` |
 
 A menu named like a collection (`diy.md` and `_diy/`) is a folder: its page lists the collection newest first. To add a folder, add a collection to `_config.yml`, a `_<name>/` directory and a `_menus/<name>.md`.
 
@@ -44,8 +46,9 @@ A menu named like a collection (`diy.md` and `_diy/`) is a folder: its page list
 | `assets/js/main.js` | The only script: sidebar resize/hide and the `pexsh` terminal |
 | `_sass/_tokens.scss` | Colors, fonts, sizes and the `$mobile` breakpoint. Restyle the site here |
 | `_sass/*.scss` | One partial per area (base, icons, layout, components, alert, syntax, terminal), `@use`d by `assets/css/style.scss` |
-| `.github/workflows/deploy.yml` | On push to `main`: build, test, deploy to Pages (Settings > Pages > Source must be "GitHub Actions") |
-| `tests/` | Playwright tests |
+| `.github/workflows/deploy.yml` | On push to `main`: build into `_site/me/` plus the root files, test, deploy to Pages (Settings > Pages > Source must be "GitHub Actions") |
+| `_root/` | Files published at the site root, outside `/me/`: the redirect to `/me/` |
+| `tests/` | Playwright tests (`baseURL` ends in `/me/`, so use relative paths like `page.goto('./')`) |
 
 ## Writing content
 

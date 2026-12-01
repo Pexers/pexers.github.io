@@ -23,7 +23,7 @@ test('every page renders, fits the screen and links to pages that exist', async 
 });
 
 test('a missing page shows the 404 page', async ({ page }) => {
-    const response = await page.goto('/no-such-page/');
+    const response = await page.goto('no-such-page/');
     expect(response.status()).toBe(404);
     await expect(page.locator('h1')).toBeVisible();
 });
@@ -39,7 +39,7 @@ test('the sidebar highlights the current page and opens its folder', async ({ pa
 test('Ctrl+B hides the sidebar until it is shown again, across reloads', async ({ page }) => {
     const sidebar = page.locator('#sidebar');
     const topbar = page.locator('.topbar');
-    await page.goto('/');
+    await page.goto('./');
     await expect(sidebar).toBeVisible();
     await expect(topbar).toBeHidden();
 
@@ -55,7 +55,7 @@ test('Ctrl+B hides the sidebar until it is shown again, across reloads', async (
 
 test('dragging the sidebar edge resizes it within its limits, across reloads', async ({ page }) => {
     const resizer = page.locator('.resizer');
-    await page.goto('/');
+    await page.goto('./');
     const max = Number(await resizer.getAttribute('aria-valuemax'));
     const box = await resizer.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -73,7 +73,7 @@ test.describe('mobile', () => {
 
     test('the top bar opens the sidebar as a drawer, and the terminal', async ({ page }) => {
         const sidebar = page.locator('#sidebar');
-        await page.goto('/');
+        await page.goto('./');
         await expect(sidebar).toBeHidden();
         await page.getByRole('button', { name: 'Navigation menu' }).tap();
         await expect(sidebar).toBeVisible();

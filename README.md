@@ -1,6 +1,6 @@
 # Pexers' GitHub Pages
 
-Personal site with DIY guides for tech and electronics, styled like a UNIX home directory. Built with [Jekyll](https://jekyllrb.com) and published to https://pexers.github.io.
+Personal site with DIY guides for tech and electronics, styled like a UNIX home directory. Built with [Jekyll](https://jekyllrb.com) and published to https://pexers.github.io/me (the root redirects there, leaving `pexers.github.io/<repo>` free for other projects).
 
 ## Run it locally
 
@@ -10,7 +10,7 @@ All you need is [Docker](https://www.docker.com).
 docker compose up
 ```
 
-Open http://localhost:4000. Saving a file rebuilds the site and refreshes the browser.
+Open http://localhost:4000/me/. Saving a file rebuilds the site and refreshes the browser.
 Press `Ctrl+C` to stop. `docker compose down -v` also deletes the cached gems.
 
 The first run takes about a minute while gems are installed. After that the site starts in a few seconds.
@@ -27,8 +27,8 @@ Runs the browser tests in [tests/](tests) against the site, starting it first if
 
 | To add... | Create | It appears at |
 | --- | --- | --- |
-| A guide | `_diy/YYYY-MM-DD-name.md` | `/diy/name/`, in the sidebar as `diy/name.md` and on the home page |
-| A top-level page | `_menus/name.md` | `/name/` and in the sidebar as `name` |
+| A guide | `_diy/YYYY-MM-DD-name.md` | `/me/diy/name/`, in the sidebar as `diy/name.md` and on the home page |
+| A top-level page | `_menus/name.md` | `/me/name/` and in the sidebar as `name` |
 
 Pages are plain Markdown with a short front matter block (guides need a `title` and `description`; menus just an `order`). Copy an existing file and edit it.
 Templates, conventions and a map of every file are in [AGENTS.md](AGENTS.md).

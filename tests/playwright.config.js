@@ -7,7 +7,7 @@ export default defineConfig({
     reporter: 'list',
     use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.BASE_URL ?? 'http://localhost:4000',
+        baseURL: process.env.BASE_URL ?? 'http://localhost:4000/me/',
         screenshot: 'only-on-failure', // saved in tests/test-results/
     },
 });
