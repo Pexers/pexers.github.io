@@ -40,7 +40,7 @@ A menu named like a collection (`diy.md` and `_diy/`) is a folder: its page list
 | `_config.yml` | Site settings, collections and their URLs, kramdown and Sass options |
 | `_layouts/default.html` | The only layout: top bar, sidebar, page header, content, footer and the terminal `<dialog>` |
 | `_includes/listing.html` | A folder's file listing |
-| `_plugins/` | `markdown.rb`: `> [!NOTE]` alerts and lazy images. `menus.rb`: menu titles as paths (`~/whoami`) |
+| `_plugins/` | `markdown.rb`: `> [!NOTE]` alerts, lazy images, and external links open in a new tab. `menus.rb`: menu titles as paths (`~/whoami`) |
 | `_menus/*.md`, `_diy/*.md`, `404.md` | Content |
 | `fs.json` | The `~/` tree for the terminal, built from the same menus and collections as the sidebar |
 | `assets/js/main.js` | The only script: sidebar resize/hide and the `pexsh` terminal |
