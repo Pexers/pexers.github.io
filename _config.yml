@@ -10,8 +10,8 @@ plugins:
   - jekyll-seo-tag
 
 # The site is a home directory (~/). Its file names are its URLs and its sidebar entries:
-#   _menus/whoami.md                  ->  sidebar ~/whoami         at /me/whoami/
-#   _menus/diy.md                     ->  sidebar ~/diy/  (folder) at /me/  (permalink in its front matter)
+#   _menus/whoami.md                  ->  sidebar ~/whoami         at /me/  (permalink in its front matter)
+#   _menus/diy.md                     ->  sidebar ~/diy/  (folder) at /me/diy/
 #   _diy/2024-09-21-some-guide.md     ->  sidebar ~/diy/some-guide.md at /me/diy/some-guide/
 # A menu named like a collection (diy.md <-> _diy/) is a folder that lists that collection's files.
 collections:

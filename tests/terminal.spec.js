@@ -14,9 +14,12 @@ async function run(page, line) {
 const output = (page) => page.locator('.terminal-output');
 const lastLine = (page) => page.locator('.terminal-output > div').last();
 
-test('` opens the terminal in the current folder, Esc closes it', async ({ page }) => {
+test('` opens the terminal in the current folder, Esc closes it', async ({ page, request }) => {
+    const { folders } = await readHome(request);
     const path = (await page.locator('.topbar-path').textContent()).trim();
-    await expect(page.locator('.terminal-prompt')).toContainText(path);
+    const isFolder = folders.some(([name]) => path === `~/${name}`);
+    const folder = isFolder ? path : path.slice(0, path.lastIndexOf('/')) || '~';
+    await expect(page.locator('.terminal-prompt .t-path')).toHaveText(folder);
     await expect(output(page)).toContainText('help');
 
     await page.keyboard.press('Escape');

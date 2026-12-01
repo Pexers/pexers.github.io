@@ -27,8 +27,8 @@ The site lives under `/me/` (`baseurl` in `_config.yml`) so other repos can publ
 
 | File | Sidebar | URL |
 | --- | --- | --- |
-| `_menus/whoami.md` | `whoami` (file) | `/me/whoami/` |
-| `_menus/diy.md` | `diy/` (folder) | `/me/` (set by `permalink: /`) |
+| `_menus/whoami.md` | `whoami` (file) | `/me/` (set by `permalink: /`) |
+| `_menus/diy.md` | `diy/` (folder) | `/me/diy/` |
 | `_diy/2024-09-21-some-guide.md` | `diy/some-guide.md` | `/me/diy/some-guide/` |
 
 A menu named like a collection (`diy.md` and `_diy/`) is a folder: its page lists the collection newest first. To add a folder, add a collection to `_config.yml`, a `_<name>/` directory and a `_menus/<name>.md`.

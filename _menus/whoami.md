@@ -1,5 +1,6 @@
 ---
 order: 1
+permalink: /
 ---
 
 I'm Pedro Rodrigues, from Lisbon, Portugal.

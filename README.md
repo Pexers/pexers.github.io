@@ -27,7 +27,7 @@ Runs the browser tests in [tests/](tests) against the site, starting it first if
 
 | To add... | Create | It appears at |
 | --- | --- | --- |
-| A guide | `_diy/YYYY-MM-DD-name.md` | `/me/diy/name/`, in the sidebar as `diy/name.md` and on the home page |
+| A guide | `_diy/YYYY-MM-DD-name.md` | `/me/diy/name/`, in the sidebar as `diy/name.md` and in the `/me/diy/` listing |
 | A top-level page | `_menus/name.md` | `/me/name/` and in the sidebar as `name` |
 
 Pages are plain Markdown with a short front matter block (guides need a `title` and `description`; menus just an `order`). Copy an existing file and edit it.
